@@ -1,0 +1,127 @@
+{
+  "uid": "tavern-cashier",
+  "title": "Касса таверны «У Одноглазого Бехолдера»",
+  "tags": ["tavern", "cashier"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Оплаты (за интервал)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "round(increase(tavern_payments_total[$__range]))",
+          "legendFormat": "Оплаты",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Бизнес-отказы (за интервал)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "round(sum(increase(tavern_business_rejections_total[$__range])))",
+          "legendFormat": "Отказы",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "red" }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Точные повторы (за интервал)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "expr": "round(sum(increase(tavern_idempotency_replays_total[$__range])))",
+          "legendFormat": "Повторы",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "blue" }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Операции кассы по времени",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "expr": "tavern_payments_total",
+          "legendFormat": "Оплаты",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(tavern_business_rejections_total)",
+          "legendFormat": "Бизнес-отказы",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(tavern_idempotency_replays_total)",
+          "legendFormat": "Точные повторы",
+          "refId": "C"
+        },
+        {
+          "expr": "tavern_loot_credits_total",
+          "legendFormat": "Сдача лута",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "Отказы по причинам",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 6 },
+      "targets": [
+        {
+          "expr": "round(increase(tavern_business_rejections_total[$__range]))",
+          "legendFormat": "{{code}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        }
+      }
+    }
+  ]
+}

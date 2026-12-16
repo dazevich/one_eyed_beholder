@@ -1,0 +1,121 @@
+.shop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(360px, 480px);
+  justify-content: space-between;
+  align-items: start;
+  gap: clamp(14px, 4vw, 100px);
+}
+.catalog, .checkout { min-width: 0; }
+.catalog > button, .checkout > button { margin-top: 14px; }
+.goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.product img { width: 100%; height: clamp(76px, 12vh, 126px); object-fit: contain; }
+.product i { font-size: .9em; }
+.details {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.product[aria-pressed=true] .tavern-coins { color: #28450d; }
+button:disabled { cursor: default; }
+button:disabled:not(.product) { filter: grayscale(.7); opacity: .65; }
+.checkout {
+  position: sticky;
+  top: 12px;
+  text-align: left;
+  outline: none;
+  filter: drop-shadow(0 10px 12px #16060088);
+}
+.checkout::before {
+  content: '';
+  position: absolute;
+  right: 7%;
+  top: 1%;
+  width: 12%;
+  height: 23%;
+  background: url('../assets/ui/bookmark.webp') center top / contain no-repeat;
+}
+.checkout h2 { margin: 0 0 16px; font-size: 1.65em; }
+.line, .row, .total, .quantity, .stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.line { padding-bottom: 12px; border-bottom: 1px solid #92562799; }
+.line img { width: 22%; max-height: 90px; object-fit: contain; }
+.line div { flex: 1; padding-right: 10%; }
+.line b { font-size: 1.2em; }
+.line p { margin: 5px 0 0; }
+.row, .total, .quantity { justify-content: space-between; margin: 0; padding: 10px 0; }
+.quantity { padding-block: 16px; }
+.stepper { flex-wrap: nowrap; gap: 4px; }
+.stepper button { width: 46px; padding: 6px; font-size: 24px; }
+.stepper input {
+  width: 3.5em;
+  height: 44px;
+  box-sizing: border-box;
+  font: bold 20px Georgia, serif;
+  text-align: center;
+  background: #ffefd68c;
+  border: 1px solid #855029;
+  border-radius: 5px;
+  color: #301602;
+}
+.checkout [role=alert] { color: #811c09; font-weight: bold; }
+.checkout .tavern-primary { width: 100%; margin-top: 12px; font-weight: bold; font-size: 1.08em; }
+.row { border-top: 1px solid #92562755; }
+.total { font-weight: bold; font-size: 1.4em; background: #93531c1c; padding-inline: 8px; }
+@media (max-width: 1050px) {
+  .shop { gap: 12px; }
+  .catalog.tavern-menu, .checkout.tavern-order { padding: 24px; border-image-width: 24px; }
+  .product.tavern-card { padding: 15px; border-image-width: 15px; }
+}
+@media (max-width: 860px) {
+  .shop { display: block; max-width: 600px; margin-inline: auto; }
+  .shop[data-open=true] .catalog { display: none; }
+  .checkout { position: relative; top: auto; }
+  .checkout h2 { margin-bottom: 6px; }
+  .quantity { padding-block: 10px; }
+  .goods { gap: 6px; }
+  .product img { height: 82px; }
+  .checkout .tavern-primary { padding-inline: 16px; }
+  .checkout > .tavern-dark { width: 100%; }
+}
+@media (max-width: 380px) {
+  .catalog.tavern-menu { padding-inline: 16px; }
+  .product.tavern-card { padding-inline: 10px; font-size: 15px; }
+  .quantity { justify-content: center; }
+}
+
+@media (max-width: 680px) {
+  header:has(+ .shop[data-open=true]) > :is(img, strong) { display: none; }
+  .identity button { width: auto; max-width: 105px; padding: 8px 12px; }
+  .identity { justify-content: space-between; gap: 4px; }
+  .identity img { width: 42px; height: 42px; }
+  .identity b { font-size: 17px; }
+  .line div { padding-right: 14%; }
+  .checkout::before { width: 10%; }
+  .checkout .row { padding-block: 8px; }
+}
+@media (max-width: 380px) {
+  .identity img { display: none; }
+  .line div { padding-right: 0; }
+  .checkout::before { height: 11%; }
+  .checkout .line { padding-bottom: 6px; }
+  .checkout .line b { font-size: 17px; }
+  .checkout.tavern-order { padding: 20px; }
+  .stepper input { width: 2.7em; }
+  .quantity { gap: 4px; }
+}

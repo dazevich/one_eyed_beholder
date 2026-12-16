@@ -1,0 +1,39 @@
+.tavern-scene {
+  background: #26160d url("./backgrounds/tavern.jpg") center / cover no-repeat;
+}
+
+/* The center of each border image fills the content area. */
+.tavern-menu { border-image: url("./ui/menu.webp") 56 fill / 34px stretch; }
+.tavern-order { border-image: url("./ui/order.webp") 62 fill / 40px stretch; }
+.tavern-card { border-image: url("./ui/card.webp") 38 fill / 22px stretch; }
+.tavern-card[aria-pressed="true"] { border-image-source: url("./ui/card-selected.webp"); }
+.tavern-header { border-image: url("./ui/header.webp") 36 fill / 22px stretch; }
+.tavern-primary { border-image: url("./ui/primary.webp") 40 fill / 20px stretch; }
+.tavern-dark { border-image: url("./ui/dark.webp") 34 fill / 14px stretch; }
+.tavern-light { border-image: url("./ui/light.webp") 34 fill / 14px stretch; }
+
+:is(.tavern-menu, .tavern-order, .tavern-card, .tavern-header, .tavern-primary, .tavern-dark, .tavern-light) {
+  box-sizing: border-box;
+  background: transparent;
+  border-style: solid;
+  border-width: 0;
+  color: #321806;
+}
+:is(.tavern-header, .tavern-primary, .tavern-dark) { color: #ffebbf; }
+.tavern-menu { padding: 34px; }
+.tavern-order { padding: 40px; }
+.tavern-card, .tavern-header { padding: 22px; }
+.tavern-primary { padding: 20px 28px; }
+.tavern-light, .tavern-dark { padding: 12px 16px; }
+.tavern-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  font-variant-numeric: tabular-nums;
+}
+.tavern-coins::before {
+  content: "";
+  width: 1.15em;
+  height: 1.1em;
+  background: url("./icons/coins.webp") center / contain no-repeat;
+}

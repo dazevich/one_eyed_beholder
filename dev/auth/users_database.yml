@@ -1,0 +1,11 @@
+# Demo tavernkeeper credentials for auth / observability profiles:
+#   username: innkeeper
+#   password: beholder
+users:
+  innkeeper:
+    disabled: false
+    displayname: "Трактирщик Бехолдера"
+    password: "$pbkdf2-sha512$310000$YmVob2xkZXJTYWx0MDAyOA$x62AVzEMNQFjNmdWMIxH0dAs9B02MZyhsyB8rDUFwGGTPpWpOxY1lcZTkReV8HWrQSdl671zWIGLUnOVd4d7MA"
+    email: "innkeeper@tavern.local"
+    groups:
+      - innkeepers

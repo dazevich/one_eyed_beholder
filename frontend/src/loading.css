@@ -1,0 +1,71 @@
+html { background: #180e09; }
+body { margin: 0; }
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: max(100vw, 800px);
+  background: radial-gradient(ellipse, #2c160de8, #100906fc);
+}
+#loading[hidden] { display: none; }
+#loading.opening { background: transparent; }
+
+.leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+  transform-origin: left center;
+  transition: transform 500ms cubic-bezier(.77, 0, .175, 1);
+}
+.leaf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #10060044, transparent 70%, #12050055),
+              #45200d url('./assets/backgrounds/door.webp') right center / 100% 100%;
+  box-shadow: inset 0 0 10vmin #100500aa, 0 0 30px #110500;
+}
+.right {
+  inset: 0 0 0 50%;
+  transform-origin: right center;
+}
+.right::before { transform: scaleX(-1); }
+@media (max-aspect-ratio: 1/1) {
+  .leaf::before { background-size: cover, 155% 100%; }
+}
+.opening .left { transform: rotateY(-100deg); }
+.opening .right { transform: rotateY(100deg); }
+
+.seal {
+  position: relative;
+  width: clamp(90px, 16vmin, 156px);
+  aspect-ratio: 1;
+  background: url('./assets/icons/eye.webp') center / 84% auto no-repeat,
+              radial-gradient(#683613, #190c06 68%);
+  border: 4px double #dca354;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px #241309, 0 0 0 7px #99642e, 0 6px 26px 8px #120600;
+  transition: opacity 150ms ease-out;
+}
+.seal::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 3px solid transparent;
+  border-block-color: #ffda84;
+  border-radius: inherit;
+  filter: drop-shadow(0 0 5px #ff9a20);
+  animation: turn 1.4s linear infinite;
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+.opening .seal { opacity: 0; }
+#loading:not(.entrance) .leaf { display: none; }
+#loading:not(.entrance) .seal { width: 76px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seal::after { animation: none; }
+  .leaf { transition: opacity 150ms ease-out; }
+  .opening .leaf { transform: none; opacity: 0; }
+}

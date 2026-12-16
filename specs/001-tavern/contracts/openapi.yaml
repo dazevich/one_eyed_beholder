@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Касса таверны «У Одноглазого Бехолдера»
   version: 1.0.0
-  description: Проект контракта. Порядок проверок, повтор запросов и критерии приёмки описаны в spec.md.
+  description: Проект контракта. Порядок проверок и повтор запросов описаны в ../plan.md, критерии приёмки в ../spec.md.
 paths:
   /api/v1/adventurers:
     get:
@@ -20,11 +20,25 @@ paths:
                   $ref: '#/components/schemas/Adventurer'
               example:
                 - id: hero-1
-                  name: Бран
+                  name: Безымянный
                   character_class: fighter
                   gold_pieces: 25
+                  portrait_url: /api/v1/portraits/nameless.webp
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/portraits/{file}:
+    get:
+      operationId: getPortrait
+      summary: Получить портрет героя
+      parameters:
+        - {name: file, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Портрет героя
+          content:
+            image/webp: {}
+        '404':
+          description: Портрет не найден
   /api/v1/menu:
     get:
       operationId: getMenu
@@ -193,6 +207,7 @@ components:
         id:
           $ref: '#/components/schemas/Id'
         name: {type: string}
+        portrait_url: {type: string, format: uri-reference}
         character_class: {type: string, enum: [fighter, wizard, rogue]}
         gold_pieces: {type: integer, minimum: 0}
     MenuItem:
