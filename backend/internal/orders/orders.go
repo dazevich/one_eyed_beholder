@@ -15,12 +15,13 @@ const (
 // CalculateTotal computes the final price in gp for a single line item.
 // Quantities 1-2 pay full price; 3+ get a 10% discount across the whole position,
 // rounded up to the nearest integer gp once: ceil(base * 9 / 10).
-func CalculateTotal(priceGP, quantity int) int {
+func CalculateTotal(priceGP, quantity int) int64 {
 	base := int64(priceGP) * int64(quantity)
 	if quantity >= 3 {
-		return int((base*9 + 9) / 10)
+		// Subtract the rounded-down discount to avoid overflowing base * 9.
+		return base - base/10
 	}
-	return int(base)
+	return base
 }
 
 // Evaluate applies purchase rules in strict order:
@@ -36,8 +37,8 @@ func Evaluate(adv store.Adventurer, item store.MenuItem, quantity int) (totalGP 
 		return 0, http.StatusForbidden, CodeCannotReadMagic
 	}
 	total := CalculateTotal(item.PriceGP, quantity)
-	if adv.GoldPieces < total {
+	if int64(adv.GoldPieces) < total {
 		return 0, http.StatusBadRequest, CodeNotEnoughGold
 	}
-	return total, 0, ""
+	return int(total), 0, ""
 }

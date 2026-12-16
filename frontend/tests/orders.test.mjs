@@ -500,3 +500,54 @@ test('Один экран при смене ширины и возврат к в
   assert(await button(/Факел/).evaluate(el => el === document.activeElement))
   assert(await page.locator('.checkout').isHidden())
 })
+
+test('401 unauthorized при покупке показывает вход без блокировки replay', async t => {
+  const { page, state, button, press } = await open(t)
+  state.order = route => route.fulfill({ status: 401, json: { code: 'unauthorized' } })
+  await press(/Факел/)
+  await press('Подтвердить покупку')
+  const dialog = page.getByRole('dialog', { name: 'Требуется вход' })
+  await dialog.waitFor()
+  await press('Закрыть')
+  assert(await button('Приём лута').isEnabled())
+})
+
+test('adventurer_not_found при приёме лута сохраняет заголовок «Лут не принят»', async t => {
+  const { page, state, press } = await open(t)
+  state.loot = route => route.fulfill({ status: 404, json: { code: 'adventurer_not_found' } })
+  await press('Приём лута')
+  await page.getByLabel('Сумма лута (gp)').fill('5')
+  await press('Сдать лут')
+  const dialog = page.getByRole('dialog', { name: 'Лут не принят' })
+  await dialog.waitFor()
+  assert.match(await dialog.innerText(), /Герой больше недоступен/)
+})
+
+test('Количество выше MaxInt32 отклоняется на клиенте', async t => {
+  const { page, state, button, press } = await open(t)
+  await press(/Факел/)
+  const field = page.getByLabel('Количество', { exact: true })
+  await field.fill('2147483648')
+  assert(await button('Подтвердить покупку').isDisabled())
+  assert(await page.getByRole('alert').isVisible())
+  assert.equal(state.requests.length, 0)
+})
+
+test('Фокус на первом герое после открытия дверей и устойчивость к ошибке фона', async t => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  t.after(() => page.close())
+  page.setDefaultTimeout(4500)
+  await page.route('http://tavern.test/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.includes('tavern-') && path.endsWith('.webp')) return route.fulfill({ status: 404 })
+    if (path === '/api/v1/adventurers') {
+      return route.fulfill({ json: [{ id: 'hero-1', name: 'Безымянный', character_class: 'fighter', gold_pieces: 25 }] })
+    }
+    if (path === '/api/v1/menu') return route.fulfill({ json: [] })
+    if (path === '/api/v1/restock') return route.fulfill({ json: { enabled: false, interval_sec: 0 } })
+    return route.fulfill({ path: 'dist' + (path === '/' ? '/index.html' : path) })
+  })
+  await page.goto('http://tavern.test/')
+  await page.getByRole('button', { name: /Безымянный/ }).waitFor()
+  await page.waitForFunction(() => document.activeElement?.classList.contains('hero'))
+})

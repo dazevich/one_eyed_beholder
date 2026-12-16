@@ -12,13 +12,14 @@ func TestCalculateTotal(t *testing.T) {
 		name     string
 		price    int
 		qty      int
-		expected int
+		expected int64
 	}{
 		{"single item", 7, 1, 7},
 		{"two items no bulk", 7, 2, 14},
 		{"three potions 7 gp ceil(18.9)=19", 7, 3, 19},
 		{"three items exact discount 30*0.9=27", 10, 3, 27},
 		{"four items 1 gp ceil(3.6)=4", 1, 4, 4},
+		{"max int32 inputs", 2147483647, 2147483647, 4150517412719178549},
 		{"zero price", 0, 5, 0},
 	}
 

@@ -21,13 +21,28 @@ export type RestockStatus = {
 
 export async function fetchRestockStatus(signal?: AbortSignal): Promise<RestockStatus | null> {
   try {
+    const timeout = AbortSignal.timeout(10000)
     const response = await fetch('/api/v1/restock', {
-      signal: signal ?? AbortSignal.timeout(10000)
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout
     })
     if (!response.ok) return null
-    const data = await response.json()
-    if (!data || typeof data.enabled !== 'boolean') return null
-    return data as RestockStatus
+    const data: unknown = await response.json()
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null
+    const record = data as Record<string, unknown>
+    if (typeof record.enabled !== 'boolean') return null
+    const last = record.last_restock
+    const validLast = last && typeof last === 'object' && !Array.isArray(last) &&
+      typeof (last as Record<string, unknown>).at === 'string' &&
+      Array.isArray((last as Record<string, unknown>).items)
+      ? (last as RestockEvent)
+      : undefined
+    return {
+      enabled: record.enabled,
+      interval_sec: typeof record.interval_sec === 'number' ? record.interval_sec : 0,
+      next_restock_at: typeof record.next_restock_at === 'string' ? record.next_restock_at : undefined,
+      full: Boolean(record.full),
+      last_restock: validLast
+    }
   } catch {
     return null
   }

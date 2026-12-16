@@ -9,31 +9,29 @@ import (
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
 )
 
-type orderRequestDTO struct {
-	IdempotencyKey strictNonEmptyString `json:"idempotency_key"`
-	AdventurerID   strictNonEmptyString `json:"adventurer_id"`
-	ItemID         strictNonEmptyString `json:"item_id"`
-	Quantity       strictPositiveInt    `json:"quantity"`
-}
-
 func (s *Server) handlePurchaseItem(w http.ResponseWriter, r *http.Request) {
-	var req orderRequestDTO
-	if err := decodeStrictJSON(w, r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_request")
-		return
-	}
-	if !req.IdempotencyKey.Set || !req.AdventurerID.Set || !req.ItemID.Set || !req.Quantity.Set {
+	var key strictNonEmptyString
+	var adventurerID strictNonEmptyString
+	var itemID strictNonEmptyString
+	var quantity strictPositiveInt
+	err := decodeStrictJSON(w, r, map[string]any{
+		"idempotency_key": &key,
+		"adventurer_id":   &adventurerID,
+		"item_id":         &itemID,
+		"quantity":        &quantity,
+	})
+	if err != nil || len(key.Value) > maxKeyBytes {
 		writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}
 
 	params := store.OrderParams{
-		AdventurerID: req.AdventurerID.Value,
-		ItemID:       req.ItemID.Value,
-		Quantity:     req.Quantity.Value,
+		AdventurerID: adventurerID.Value,
+		ItemID:       itemID.Value,
+		Quantity:     quantity.Value,
 	}
 
-	outcome, err := s.store.ProcessOrder(r.Context(), req.IdempotencyKey.Value, params, orders.Evaluate)
+	outcome, err := s.store.ProcessOrder(r.Context(), key.Value, params, orders.Evaluate)
 	if err != nil {
 		switch {
 		case errors.Is(err, store.ErrIdempotencyConflict):

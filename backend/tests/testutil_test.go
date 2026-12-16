@@ -3,17 +3,20 @@ package tests
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/httpapi"
 	"github.com/azevich/one_eyed_beholder/backend/internal/metrics"
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -25,15 +28,12 @@ type testEnv struct {
 	server  *httptest.Server
 }
 
-func newTestEnv(t *testing.T) *testEnv {
+func newTestPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
-		dsn = os.Getenv("DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL or DATABASE_URL is not set")
+		t.Skip("TEST_DATABASE_URL is not set")
 	}
 
 	ctx := context.Background()
@@ -42,20 +42,38 @@ func newTestEnv(t *testing.T) *testEnv {
 		t.Fatalf("parse test database url: %v", err)
 	}
 	cfg.MaxConns = 16
+	// Each test owns a fresh schema, even when multiple suites share a database.
+	schema := "tavern_test_" + strings.ToLower(rand.Text())
+	admin, err := pgx.ConnectConfig(ctx, cfg.ConnConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { admin.Close(ctx) })
+	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
+			t.Error(err)
+		}
+	})
+	cfg.ConnConfig.RuntimeParams["search_path"] = schema
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		t.Fatalf("connect test database: %v", err)
 	}
 	t.Cleanup(pool.Close)
+	return pool
+}
+
+func newTestEnv(t *testing.T) *testEnv {
+	t.Helper()
+	pool := newTestPool(t)
+	ctx := context.Background()
 
 	if err := store.RunMigrations(ctx, pool, false); err != nil {
 		t.Fatalf("run migrations: %v", err)
-	}
-
-	// Clean all tables so every test starts with its own explicit fixture data.
-	if _, err := pool.Exec(ctx, `TRUNCATE TABLE idempotency_records, items, adventurers RESTART IDENTITY CASCADE`); err != nil {
-		t.Fatalf("truncate tables: %v", err)
 	}
 
 	st := store.New(pool)

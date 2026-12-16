@@ -3,39 +3,34 @@ package httpapi
 import (
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
 )
 
-type lootRequestDTO struct {
-	IdempotencyKey strictNonEmptyString `json:"idempotency_key"`
-	GoldEarned     strictPositiveInt    `json:"gold_earned"`
-}
-
 func (s *Server) handleCreditLoot(w http.ResponseWriter, r *http.Request) {
 	adventurerID := r.PathValue("id")
-	if strings.TrimSpace(adventurerID) == "" {
+	if !validID(adventurerID) {
 		writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}
 
-	var req lootRequestDTO
-	if err := decodeStrictJSON(w, r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_request")
-		return
-	}
-	if !req.IdempotencyKey.Set || !req.GoldEarned.Set {
+	var key strictNonEmptyString
+	var goldEarned strictPositiveInt
+	err := decodeStrictJSON(w, r, map[string]any{
+		"idempotency_key": &key,
+		"gold_earned":     &goldEarned,
+	})
+	if err != nil || len(key.Value) > maxKeyBytes {
 		writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}
 
 	params := store.LootParams{
 		AdventurerID: adventurerID,
-		GoldEarned:   req.GoldEarned.Value,
+		GoldEarned:   goldEarned.Value,
 	}
 
-	outcome, err := s.store.ProcessLoot(r.Context(), req.IdempotencyKey.Value, params)
+	outcome, err := s.store.ProcessLoot(r.Context(), key.Value, params)
 	if err != nil {
 		switch {
 		case errors.Is(err, store.ErrBalanceOverflow):

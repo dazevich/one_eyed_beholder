@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"math/rand"
 	"net/http"
+	"reflect"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/restock"
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
@@ -28,12 +31,10 @@ func TestStoreRestockSubsetAndMaxStock(t *testing.T) {
 	}
 	rng := rand.New(rand.NewSource(42))
 
-	restocked, acquired, err := env.store.Restock(context.Background(), cfg, rng)
+	scheduleDue(t, env)
+	restocked, _, err := env.store.Restock(context.Background(), cfg, time.Minute, rng)
 	if err != nil {
-		t.Fatalf("Restock error: %v", err)
-	}
-	if !acquired {
-		t.Fatal("expected advisory lock to be acquired")
+		t.Fatal(err)
 	}
 	if len(restocked) < cfg.MinItems || len(restocked) > cfg.MaxItems {
 		t.Fatalf("expected between %d and %d restocked items, got %d", cfg.MinItems, cfg.MaxItems, len(restocked))
@@ -64,5 +65,57 @@ func TestGetRestockEndpointDefaultDisabledInTests(t *testing.T) {
 	}
 	if res.Enabled {
 		t.Fatal("expected restock to be disabled when no worker is attached")
+	}
+}
+
+func scheduleDue(t *testing.T, env *testEnv) {
+	t.Helper()
+	_, err := env.pool.Exec(t.Context(), "UPDATE restock_state SET next_at=now(), interval_us=$1", time.Minute.Microseconds())
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestReplicasShareRestockDeadlineAndEvent(t *testing.T) {
+	env := newTestEnv(t)
+	env.seedItem("g", "Gear", "gear", 1, 0)
+	cfg := restock.DefaultConfig()
+	cfg.Interval = time.Minute
+	cfg.Store.MaxAdd = 1
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	first := restock.NewWorker(env.store, nil, nil, cfg)
+	first.Start(ctx)
+	initial, err := first.Status(ctx)
+	if err != nil || initial.NextRestockAt == nil || initial.LastRestock != nil {
+		t.Fatalf("initial status %+v: %v", initial, err)
+	}
+	scheduleDue(t, env)
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Go(func() { restock.NewWorker(store.New(env.pool), nil, nil, cfg).Start(ctx) })
+	}
+	wg.Wait()
+	late := restock.NewWorker(store.New(env.pool), nil, nil, cfg)
+	late.Start(ctx)
+	a, err := first.Status(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := late.Status(ctx)
+	if err != nil || !reflect.DeepEqual(a, b) || a.LastRestock == nil || a.LastRestock.ID != 1 {
+		t.Fatalf("inconsistent status %+v %+v: %v", a, b, err)
+	}
+	if len(a.LastRestock.Items) != 1 || a.LastRestock.Items[0].Stock != 1 || env.getItemStock("g") != 1 {
+		t.Fatalf("expected exactly one delivery, got %+v", a.LastRestock)
+	}
+	if _, err := env.pool.Exec(ctx, "UPDATE items SET stock=10"); err != nil {
+		t.Fatal(err)
+	}
+	scheduleDue(t, env)
+	restock.NewWorker(env.store, nil, nil, cfg).Start(ctx)
+	full, err := first.Status(ctx)
+	if err != nil || !full.Full || !reflect.DeepEqual(full.LastRestock, a.LastRestock) {
+		t.Fatalf("full warehouse %+v: %v", full, err)
 	}
 }

@@ -242,11 +242,14 @@ components:
     Id:
       type: string
       minLength: 1
-      description: Непустой строковый идентификатор.
+      pattern: '^(?![\s\S]*\u0000)[\s\S]*\S[\s\S]*$'
+      description: Непустой строковый идентификатор без нулевого символа.
     IdempotencyKey:
       type: string
       minLength: 1
-      description: Уникальный ключ новой операции для обоих POST. При сетевом повторе сохранить ключ, путь и данные.
+      maxLength: 128
+      pattern: '^(?![\s\S]*\u0000)[\s\S]*\S[\s\S]*$'
+      description: До 128 байт UTF-8, без нулевого символа. Уникальный ключ новой операции для обоих POST. При сетевом повторе сохранить ключ, путь и данные.
     Adventurer:
       type: object
       required: [id, name, character_class, gold_pieces]

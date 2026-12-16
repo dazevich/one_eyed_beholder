@@ -15,7 +15,16 @@ import (
 // that have not yet been recorded in schema_migrations.
 // If includeSeed is false, files containing "seed" in their name are skipped (useful for isolated tests).
 func RunMigrations(ctx context.Context, pool *pgxpool.Pool, includeSeed bool) error {
-	_, err := pool.Exec(ctx, `
+	// Serialize bootstrap and version checks, including on an empty database.
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin migrations: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(18261, 1)`); err != nil {
+		return fmt.Errorf("lock migrations: %w", err)
+	}
+	_, err = tx.Exec(ctx, `
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version TEXT PRIMARY KEY,
 			applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -44,7 +53,7 @@ func RunMigrations(ctx context.Context, pool *pgxpool.Pool, includeSeed bool) er
 
 	for _, name := range files {
 		var exists bool
-		err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = $1)`, name).Scan(&exists)
+		err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = $1)`, name).Scan(&exists)
 		if err != nil {
 			return fmt.Errorf("check migration %s: %w", name, err)
 		}
@@ -57,23 +66,12 @@ func RunMigrations(ctx context.Context, pool *pgxpool.Pool, includeSeed bool) er
 			return fmt.Errorf("read migration %s: %w", name, err)
 		}
 
-		tx, err := pool.Begin(ctx)
-		if err != nil {
-			return fmt.Errorf("begin migration %s: %w", name, err)
-		}
-
 		if _, err := tx.Exec(ctx, string(sqlBytes)); err != nil {
-			_ = tx.Rollback(ctx)
 			return fmt.Errorf("exec migration %s: %w", name, err)
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, name); err != nil {
-			_ = tx.Rollback(ctx)
 			return fmt.Errorf("record migration %s: %w", name, err)
 		}
-		if err := tx.Commit(ctx); err != nil {
-			return fmt.Errorf("commit migration %s: %w", name, err)
-		}
 	}
-
-	return nil
+	return tx.Commit(ctx)
 }

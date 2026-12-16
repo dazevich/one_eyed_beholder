@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand"
 	"sort"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -26,30 +27,65 @@ type RestockedItem struct {
 	Stock  int    `json:"stock"`
 }
 
-// Restock randomly replenishes a subset of items whose stock is below cfg.MaxStock.
-// It uses a non-blocking transaction advisory lock so concurrent replicas don't double-restock.
-// Returns (restockedItems, acquiredLock, err).
-func (s *Store) Restock(ctx context.Context, cfg RestockConfig, rng *rand.Rand) ([]RestockedItem, bool, error) {
-	if cfg.MaxStock <= 0 || cfg.MinItems <= 0 || cfg.MaxItems < cfg.MinItems || cfg.MinAdd <= 0 || cfg.MaxAdd < cfg.MinAdd {
-		return nil, false, fmt.Errorf("invalid restock config: %+v", cfg)
-	}
+type RestockEvent struct {
+	ID    int64           `json:"id"`
+	At    time.Time       `json:"at"`
+	Items []RestockedItem `json:"items"`
+}
 
+// Restock checks the shared deadline under a row lock. Even staggered workers
+// observe the deadline advanced by the previous commit. Return the delay to
+// the next check using the database clock.
+func (s *Store) Restock(ctx context.Context, cfg RestockConfig, interval time.Duration, rng *rand.Rand) ([]RestockedItem, time.Duration, error) {
+	if interval < time.Microsecond || cfg.MaxStock <= 0 || cfg.MinItems <= 0 || cfg.MaxItems < cfg.MinItems || cfg.MinAdd <= 0 || cfg.MaxAdd < cfg.MinAdd {
+		return nil, 0, fmt.Errorf("invalid restock config: %+v, interval %v", cfg, interval)
+	}
 	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
-		return nil, false, fmt.Errorf("begin restock tx: %w", err)
+		return nil, 0, err
 	}
-	defer func() {
-		_ = tx.Rollback(ctx)
-	}()
+	defer tx.Rollback(ctx)
 
-	var locked bool
-	if err := tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtextextended($1, 0))`, "tavern:restock").Scan(&locked); err != nil {
-		return nil, false, fmt.Errorf("try restock lock: %w", err)
+	var sameInterval bool
+	var waitUS int64
+	err = tx.QueryRow(ctx, `
+        SELECT interval_us IS NOT DISTINCT FROM $1,
+               COALESCE((EXTRACT(EPOCH FROM next_at - clock_timestamp()) * 1000000)::bigint, 0)
+        FROM restock_state WHERE singleton FOR UPDATE
+    `, interval.Microseconds()).Scan(&sameInterval, &waitUS)
+	if err != nil {
+		return nil, 0, fmt.Errorf("read restock deadline: %w", err)
 	}
-	if !locked {
-		return nil, false, nil
+	if sameInterval && waitUS > 0 {
+		return nil, time.Duration(waitUS) * time.Microsecond, nil
 	}
 
+	// On first startup or interval change, schedule a full interval before delivery.
+	var items []RestockedItem
+	if sameInterval {
+		items, err = replenish(ctx, tx, cfg, rng)
+		if err != nil {
+			return nil, 0, err
+		}
+	}
+	_, err = tx.Exec(ctx, `
+        UPDATE restock_state
+        SET interval_us = $1, next_at = clock_timestamp() + $1::bigint * interval '1 microsecond',
+            event_id = event_id + CASE WHEN $2 THEN 1 ELSE 0 END,
+            event_at = CASE WHEN $2 THEN clock_timestamp() ELSE event_at END,
+            event_items = CASE WHEN $2 THEN $3::jsonb ELSE event_items END
+        WHERE singleton
+    `, interval.Microseconds(), len(items) > 0, items)
+	if err != nil {
+		return nil, 0, fmt.Errorf("advance restock deadline: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, 0, err
+	}
+	return items, interval, nil
+}
+
+func replenish(ctx context.Context, tx pgx.Tx, cfg RestockConfig, rng *rand.Rand) ([]RestockedItem, error) {
 	// Lock candidate items in deterministic id ASC order to prevent deadlocks with ProcessOrder.
 	rows, err := tx.Query(ctx, `
 		SELECT id, name, stock
@@ -59,7 +95,7 @@ func (s *Store) Restock(ctx context.Context, cfg RestockConfig, rng *rand.Rand) 
 		FOR UPDATE
 	`, cfg.MaxStock)
 	if err != nil {
-		return nil, true, fmt.Errorf("query restock candidates: %w", err)
+		return nil, fmt.Errorf("query restock candidates: %w", err)
 	}
 	defer rows.Close()
 
@@ -72,19 +108,16 @@ func (s *Store) Restock(ctx context.Context, cfg RestockConfig, rng *rand.Rand) 
 	for rows.Next() {
 		var c candidate
 		if err := rows.Scan(&c.id, &c.name, &c.stock); err != nil {
-			return nil, true, fmt.Errorf("scan restock candidate: %w", err)
+			return nil, fmt.Errorf("scan restock candidate: %w", err)
 		}
 		candidates = append(candidates, c)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, true, fmt.Errorf("iterate restock candidates: %w", err)
+		return nil, fmt.Errorf("iterate restock candidates: %w", err)
 	}
 
 	if len(candidates) == 0 {
-		if err := tx.Commit(ctx); err != nil {
-			return nil, true, fmt.Errorf("commit empty restock tx: %w", err)
-		}
-		return nil, true, nil
+		return nil, nil
 	}
 
 	maxPick := cfg.MaxItems
@@ -131,7 +164,7 @@ func (s *Store) Restock(ctx context.Context, cfg RestockConfig, rng *rand.Rand) 
 			SET stock = $1
 			WHERE id = $2
 		`, newStock, c.id); err != nil {
-			return nil, true, fmt.Errorf("update item stock %s: %w", c.id, err)
+			return nil, fmt.Errorf("update item stock %s: %w", c.id, err)
 		}
 
 		restocked = append(restocked, RestockedItem{
@@ -142,15 +175,25 @@ func (s *Store) Restock(ctx context.Context, cfg RestockConfig, rng *rand.Rand) 
 		})
 	}
 
-	if err := tx.Commit(ctx); err != nil {
-		return nil, true, fmt.Errorf("commit restock tx: %w", err)
-	}
-	return restocked, true, nil
+	return restocked, nil
 }
 
-// WarehouseFull includes sold-out items omitted from the public menu.
-func (s *Store) WarehouseFull(ctx context.Context, maxStock int) (bool, error) {
+// Read schedule, event and stock from one consistent snapshot, including sold-out items.
+func (s *Store) RestockStatus(ctx context.Context, maxStock int) (*time.Time, *RestockEvent, bool, error) {
+	var next, at *time.Time
+	var event RestockEvent
 	var full bool
-	err := s.pool.QueryRow(ctx, "SELECT COALESCE(MIN(stock) >= $1, false) FROM items", maxStock).Scan(&full)
-	return full, err
+	err := s.pool.QueryRow(ctx, `
+        SELECT next_at, event_id, event_at, event_items,
+               (SELECT COALESCE(MIN(stock) >= $1, false) FROM items)
+        FROM restock_state WHERE singleton
+    `, maxStock).Scan(&next, &event.ID, &at, &event.Items, &full)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	if at == nil {
+		return next, nil, full, nil
+	}
+	event.At = *at
+	return next, &event, full, nil
 }

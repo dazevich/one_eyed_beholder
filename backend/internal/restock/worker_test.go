@@ -5,7 +5,8 @@ import (
 	"io"
 	"log/slog"
 	"math/rand"
-	"sync"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,100 +15,62 @@ import (
 )
 
 type fakeRestocker struct {
-	mu       sync.Mutex
-	calls    int
-	results  [][]store.RestockedItem
-	acquired bool
+	calls chan struct{}
+	items []store.RestockedItem
 }
 
-func (f *fakeRestocker) Restock(_ context.Context, _ store.RestockConfig, _ *rand.Rand) ([]store.RestockedItem, bool, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	idx := f.calls
-	f.calls++
-	if !f.acquired {
-		return nil, false, nil
+func (f *fakeRestocker) Restock(ctx context.Context, _ store.RestockConfig, interval time.Duration, _ *rand.Rand) ([]store.RestockedItem, time.Duration, error) {
+	if f.calls != nil {
+		select {
+		case f.calls <- struct{}{}:
+		case <-ctx.Done():
+			return nil, 0, ctx.Err()
+		}
 	}
-	if idx < len(f.results) {
-		return f.results[idx], true, nil
-	}
-	return nil, true, nil
+	return f.items, interval, nil
 }
 
-func TestWorkerRunOnceUpdatesStatusAndMetrics(t *testing.T) {
-	fake := &fakeRestocker{
-		acquired: true,
-		results: [][]store.RestockedItem{
-			{
-				{ItemID: "potion-1", Name: "Зелье лечения", Added: 2, Stock: 4},
-				{ItemID: "gear-3", Name: "Старый фонарь", Added: 3, Stock: 3},
-			},
-			{}, // all full -> should not bump event ID
-		},
-	}
+func (f *fakeRestocker) RestockStatus(context.Context, int) (*time.Time, *store.RestockEvent, bool, error) {
+	return nil, nil, false, nil
+}
+
+func TestWorkerCountsOnlySuccessfulDeliveries(t *testing.T) {
+	fake := &fakeRestocker{items: []store.RestockedItem{{Added: 2}, {Added: 3}}}
 	rec := metrics.NewRecorder()
-	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	w := NewWorker(fake, rec, logger, DefaultConfig())
-
-	items, err := w.RunOnce(context.Background())
-	if err != nil {
-		t.Fatalf("RunOnce error: %v", err)
-	}
-	if len(items) != 2 {
-		t.Fatalf("expected 2 restocked items, got %d", len(items))
-	}
-
-	st := w.Status()
-	if !st.Enabled || st.IntervalSec != 30 || st.MaxStock != 10 {
-		t.Fatalf("unexpected status header: %+v", st)
-	}
-	if st.LastRestock == nil || st.LastRestock.ID != 1 || len(st.LastRestock.Items) != 2 {
-		t.Fatalf("unexpected last restock: %+v", st.LastRestock)
-	}
-
-	// Second run adds nothing -> last restock ID must remain 1.
-	items2, err := w.RunOnce(context.Background())
-	if err != nil {
-		t.Fatalf("second RunOnce error: %v", err)
-	}
-	if len(items2) != 0 {
-		t.Fatalf("expected 0 items on full warehouse, got %d", len(items2))
-	}
-	st2 := w.Status()
-	if st2.LastRestock == nil || st2.LastRestock.ID != 1 {
-		t.Fatalf("expected last restock ID to stay 1, got %+v", st2.LastRestock)
+	w := NewWorker(fake, rec, slog.New(slog.NewTextHandler(io.Discard, nil)), DefaultConfig())
+	w.runOnce(t.Context())
+	fake.items = nil
+	w.runOnce(t.Context())
+	response := httptest.NewRecorder()
+	rec.Handler().ServeHTTP(response, httptest.NewRequest("GET", "/metrics", nil))
+	for _, line := range []string{"tavern_restocks_total 1\n", "tavern_restocked_items_total 5\n"} {
+		if !strings.Contains(response.Body.String(), line) {
+			t.Fatalf("missing metric %q", line)
+		}
 	}
 }
 
 func TestWorkerStartTicksAndStopsOnCancel(t *testing.T) {
-	fake := &fakeRestocker{
-		acquired: true,
-		results: [][]store.RestockedItem{
-			{{ItemID: "gear-1", Name: "Факел", Added: 1, Stock: 1}},
-		},
-	}
-	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	fake := &fakeRestocker{calls: make(chan struct{}, 2)}
 	cfg := DefaultConfig()
 	cfg.Interval = 25 * time.Millisecond
-
-	w := NewWorker(fake, nil, logger, cfg)
-	ctx, cancel := context.WithCancel(context.Background())
+	w := NewWorker(fake, nil, nil, cfg)
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-
 	w.Start(ctx)
-	if w.Status().NextRestockAt == nil {
-		t.Fatal("expected NextRestockAt to be set immediately after Start")
-	}
-
-	deadline := time.Now().Add(500 * time.Millisecond)
-	for time.Now().Before(deadline) {
-		if st := w.Status(); st.LastRestock != nil && st.LastRestock.ID == 1 {
-			cancel()
-			return
+	for range 2 {
+		select {
+		case <-fake.calls:
+		case <-time.After(time.Second):
+			t.Fatal("missing startup check or timer tick")
 		}
-		time.Sleep(10 * time.Millisecond)
 	}
-	t.Fatal("worker did not perform restock tick within deadline")
+	cancel()
+	select {
+	case <-fake.calls:
+		t.Fatal("worker continued after cancellation")
+	case <-time.After(3 * cfg.Interval):
+	}
 }
 
 func TestConfigFromEnv(t *testing.T) {

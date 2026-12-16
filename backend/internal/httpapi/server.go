@@ -1,10 +1,12 @@
 package httpapi
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/metrics"
 	"github.com/azevich/one_eyed_beholder/backend/internal/restock"
@@ -16,7 +18,7 @@ var portraits embed.FS
 
 // RestockStatusProvider supplies current warehouse restock schedule and last restock event.
 type RestockStatusProvider interface {
-	Status() restock.Status
+	Status(context.Context) (restock.Status, error)
 }
 
 type Server struct {
@@ -47,7 +49,9 @@ func (s *Server) WithRestockStatus(provider RestockStatusProvider) *Server {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	s.mux.ServeHTTP(w, r)
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+	s.mux.ServeHTTP(w, r.WithContext(ctx))
 }
 
 func (s *Server) registerRoutes() {
@@ -100,15 +104,11 @@ func (s *Server) handleGetRestock(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, restock.Status{Enabled: false})
 		return
 	}
-	status := s.restock.Status()
-	if status.Enabled {
-		full, err := s.store.WarehouseFull(r.Context(), status.MaxStock)
-		if err != nil {
-			s.logger.Error("check warehouse stock failed", "err", err)
-			writeError(w, http.StatusInternalServerError, "internal_error")
-			return
-		}
-		status.Full = full
+	status, err := s.restock.Status(r.Context())
+	if err != nil {
+		s.logger.Error("check warehouse status failed", "err", err)
+		writeError(w, http.StatusInternalServerError, "internal_error")
+		return
 	}
 	writeJSON(w, http.StatusOK, status)
 }

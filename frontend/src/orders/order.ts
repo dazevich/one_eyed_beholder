@@ -1,4 +1,9 @@
-import { newKey, post, type Failure } from '../api/operation'
+import { MAX_INT32, newKey, post, type Failure } from '../api/operation'
+import healingPotion from '../assets/items/healing-potion.webp'
+import fireScroll from '../assets/items/fire-scroll.webp'
+import torch from '../assets/items/torch.webp'
+import rope from '../assets/items/rope.webp'
+import lantern from '../assets/items/lantern.webp'
 
 export type Item = {
   id: string
@@ -22,22 +27,27 @@ export function newOrder(hero: Buyer, item: Item, quantity: number): Order {
   return { hero, item, quantity, key }
 }
 
-const images = import.meta.glob<string>('../assets/items/*.webp', {
-  eager: true, import: 'default'
-})
 const icons: Record<string, string> = {
-  'potion-1': 'healing-potion', 'scroll-1': 'fire-scroll',
-  'gear-1': 'torch', 'gear-2': 'rope', 'gear-3': 'lantern'
+  'potion-1': healingPotion,
+  'scroll-1': fireScroll,
+  'gear-1': torch,
+  'gear-2': rope,
+  'gear-3': lantern
 }
-export function picture(item: Item) {
-  return images['../assets/items/' + icons[item.id] + '.webp']
+const categoryIcons: Record<Item['category'], string> = {
+  potion: healingPotion,
+  scroll: fireScroll,
+  gear: torch
+}
+export function picture(item: Item): string | undefined {
+  return icons[item.id] ?? categoryIcons[item.category]
 }
 
 export function estimate(price: number, input: string) {
   const quantity = Number(input)
   const base = price * quantity
-  if (!/^\d+$/.test(input) || quantity < 1 || !Number.isSafeInteger(quantity) ||
-      !Number.isSafeInteger(base)) return null
+  if (!/^\d+$/.test(input) || quantity < 1 || quantity > MAX_INT32 ||
+      !Number.isSafeInteger(quantity) || !Number.isSafeInteger(base)) return null
   const discount = quantity >= 3
   return { quantity, base, discount, total: discount ? base - Math.floor(base / 10) : base }
 }

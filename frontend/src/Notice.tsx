@@ -22,8 +22,8 @@ export function Notice({ title, message, action, onDismiss }: Props) {
     <img src={eye} width="60" height="60" alt="" />
     <h2 id="notice-title">{title}</h2>
     <p id="notice-message">{message}</p>
-    {action && <button className="tavern-primary" onClick={action.run}>{action.label}</button>}
-    {onDismiss && <button className={action ? 'tavern-dark' : 'tavern-primary'}
+    {action && <button type="button" className="tavern-primary" onClick={action.run}>{action.label}</button>}
+    {onDismiss && <button type="button" className={action ? 'tavern-dark' : 'tavern-primary'}
       onClick={onDismiss}>{action ? 'Закрыть' : 'Понятно'}</button>}
   </dialog>
 }

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 const maxRequestBodyBytes = 1 << 20 // 1 MiB
@@ -16,7 +17,6 @@ const maxRequestBodyBytes = 1 << 20 // 1 MiB
 // strictPositiveInt accepts only exact JSON integer literals >= 1 (rejects floats like 1.5 or 1.0, strings, nulls, booleans, <= 0).
 type strictPositiveInt struct {
 	Value int
-	Set   bool
 }
 
 func (s *strictPositiveInt) UnmarshalJSON(data []byte) error {
@@ -35,46 +35,66 @@ func (s *strictPositiveInt) UnmarshalJSON(data []byte) error {
 		return errors.New("integer out of range")
 	}
 	s.Value = int(v)
-	s.Set = true
 	return nil
 }
 
 // strictNonEmptyString accepts only non-null, non-empty JSON strings.
 type strictNonEmptyString struct {
 	Value string
-	Set   bool
 }
 
 func (s *strictNonEmptyString) UnmarshalJSON(data []byte) error {
 	trimmed := bytes.TrimSpace(data)
-	if bytes.Equal(trimmed, []byte("null")) {
-		return errors.New("string value is required")
+	if !utf8.Valid(trimmed) || bytes.Equal(trimmed, []byte("null")) {
+		return errors.New("valid UTF-8 string is required")
 	}
 	var val string
 	if err := json.Unmarshal(trimmed, &val); err != nil {
 		return err
 	}
-	if strings.TrimSpace(val) == "" {
-		return errors.New("string must not be empty")
+	if !validID(val) {
+		return errors.New("invalid string")
 	}
 	s.Value = val
-	s.Set = true
 	return nil
 }
 
-// decodeStrictJSON decodes a single JSON object rejecting unknown fields and trailing data.
-func decodeStrictJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+func validID(val string) bool {
+	return utf8.ValidString(val) && strings.TrimSpace(val) != "" && !strings.ContainsRune(val, 0)
+}
+
+const maxKeyBytes = 128
+
+// Consume each required field exactly once. Struct decoding would also accept
+// case-insensitive matches and silently overwrite duplicate fields.
+func decodeStrictJSON(w http.ResponseWriter, r *http.Request, fields map[string]any) error {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-
-	if err := dec.Decode(dst); err != nil {
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return errors.New("expected object")
+	}
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		name, ok := tok.(string)
+		if !ok || fields[name] == nil {
+			return errors.New("unknown or duplicate field")
+		}
+		if err := dec.Decode(fields[name]); err != nil {
+			return err
+		}
+		delete(fields, name)
+	}
+	if _, err := dec.Token(); err != nil {
 		return err
 	}
-	// Ensure there is no trailing data after the first JSON value.
-	var extra any
-	if err := dec.Decode(&extra); err != io.EOF {
-		return errors.New("trailing data in JSON body")
+	if len(fields) != 0 {
+		return errors.New("missing field")
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New("trailing data")
 	}
 	return nil
 }

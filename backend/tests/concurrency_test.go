@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"sync"
 	"testing"
+
+	"github.com/azevich/one_eyed_beholder/backend/internal/store"
 )
 
 func TestSCN_ORDER_RACE_STOCK(t *testing.T) {
@@ -159,5 +161,22 @@ func TestSCN_ORDER_RACE_WALLET(t *testing.T) {
 	}
 	if got := env.getItemStock(rejectedItem); got != 2 {
 		t.Fatalf("expected rejected item %s stock 2, got %d", rejectedItem, got)
+	}
+}
+
+func TestConcurrentMigrations(t *testing.T) {
+	pool := newTestPool(t)
+	var wg sync.WaitGroup
+	for range 5 {
+		wg.Go(func() {
+			if err := store.RunMigrations(t.Context(), pool, true); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	var count int
+	if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM adventurers").Scan(&count); err != nil || count != 3 {
+		t.Fatalf("seed count %d: %v", count, err)
 	}
 }

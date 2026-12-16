@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { newKey, post } from '../api/operation'
+import { MAX_INT32, newKey, post } from '../api/operation'
 import type { Buyer } from '../orders/order'
 
 export type Deposit = { hero: Buyer, amount: number, key: string }
@@ -28,7 +28,7 @@ export function Loot({ hero, initialAmount, retry, busy, onSubmit }: Props) {
   const [input, setInput] = useState(initialAmount?.toString() ?? '')
   const [edited, setEdited] = useState(false)
   const amount = Number(input)
-  const limit = 2_147_483_647 - hero.gold_pieces
+  const limit = MAX_INT32 - hero.gold_pieces
   const valid = /^\d+$/.test(input) && Number.isSafeInteger(amount) && amount >= 1 && amount <= limit
   const error = !retry && edited && !valid
   const recipient = retry?.hero ?? hero
@@ -48,14 +48,14 @@ export function Loot({ hero, initialAmount, retry, busy, onSubmit }: Props) {
         onChange={event => { setInput(event.target.value); setEdited(true) }} />
     </div>
     {error && <p id="loot-error" role="alert">
-      {limit === 0 ? 'Кошелёк полон.' : amount > limit ? 'Можно начислить до ' + limit + ' gp.' :
+      {limit <= 0 ? 'Кошелёк полон.' : amount > limit ? 'Можно начислить до ' + limit + ' gp.' :
         'Введите целую сумму от 1 gp.'}
     </p>}
     {retry ? <p>Проверьте результат начисления для героя {recipient.name}.</p> :
       valid && <p className="total" aria-live="polite">Будет на счету
         <span className="tavern-coins">{hero.gold_pieces + amount}</span>
       </p>}
-    <button className="tavern-primary" disabled={busy || (!retry && !valid)}>
+    <button type="submit" className="tavern-primary" disabled={busy || (!retry && !valid)}>
       {retry ? 'Повторить запрос' : 'Сдать лут'}
     </button>
   </form>

@@ -2,6 +2,7 @@ package tests
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -40,6 +41,8 @@ func TestSCN_INPUT_NON_INTEGER_OrdersAndLoot(t *testing.T) {
 		name string
 		body string
 	}{
+		{"wrong case", `{"idempotency_key":"x","adventurer_id":"hero-1","item_id":"potion-1","QUANTITY":1}`},
+		{"null byte in ID", `{"idempotency_key":"x","adventurer_id":"hero-1","item_id":"potion-1\u0000","quantity":1}`},
 		{"zero quantity", `{"idempotency_key":"k1","adventurer_id":"hero-1","item_id":"potion-1","quantity":0}`},
 		{"negative quantity", `{"idempotency_key":"k2","adventurer_id":"hero-1","item_id":"potion-1","quantity":-1}`},
 		{"float quantity 1.5", `{"idempotency_key":"k3","adventurer_id":"hero-1","item_id":"potion-1","quantity":1.5}`},
@@ -68,6 +71,10 @@ func TestSCN_INPUT_NON_INTEGER_OrdersAndLoot(t *testing.T) {
 		body string
 	}{
 		{"balance overflow", `{"idempotency_key":"overflow","gold_earned":2147483647}`},
+		{"wrong case", `{"idempotency_key":"y","GOLD_EARNED":1}`},
+		{"duplicate", `{"idempotency_key":"y","gold_earned":1,"gold_earned":2}`},
+		{"null byte in key", `{"idempotency_key":"a\u0000b","gold_earned":1}`},
+		{"oversize key", `{"idempotency_key":"` + strings.Repeat("я", 65) + `","gold_earned":1}`},
 		{"zero gold", `{"idempotency_key":"l1","gold_earned":0}`},
 		{"negative gold", `{"idempotency_key":"l2","gold_earned":-1}`},
 		{"float gold 1.5", `{"idempotency_key":"l3","gold_earned":1.5}`},
@@ -118,5 +125,16 @@ func TestLootNotFoundFreesKey(t *testing.T) {
 	})
 	if status != http.StatusOK {
 		t.Fatalf("expected 200, got %d %s", status, string(body))
+	}
+}
+
+func TestLargeOrderCannotCreditWallet(t *testing.T) {
+	env := newTestEnv(t)
+	const n = 1431655765
+	env.seedAdventurer("h", "Hero", "wizard", 0)
+	env.seedItem("g", "Gear", "gear", n, n)
+	status, body := env.postJSON("/api/v1/orders", map[string]any{"idempotency_key": strings.Repeat("я", 64), "adventurer_id": "h", "item_id": "g", "quantity": n})
+	if status != 400 || decodeErrorCode(t, body) != "not_enough_gold" || env.getAdventurerGold("h") != 0 || env.getItemStock("g") != n {
+		t.Fatalf("unexpected result %d %s", status, body)
 	}
 }
