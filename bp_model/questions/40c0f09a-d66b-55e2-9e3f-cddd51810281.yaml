@@ -1,0 +1,15 @@
+id: 40c0f09a-d66b-55e2-9e3f-cddd51810281
+kind: open_question
+code: QST-API
+name: Форматы ответов и ошибки валидации
+description: Задание задаёт поля запросов, статус paid и итог чека. Модель описывает логические данные.
+status: draft
+question: Какие поля и HTTP-статусы выбрать для формы чека, результата лута, некорректного запроса и неизвестного идентификатора?
+resolution: open
+related_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: entity
+    id: b6d29d7b-a0bf-5696-97be-2af2098fccd8

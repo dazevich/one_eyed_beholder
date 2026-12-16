@@ -1,0 +1,18 @@
+id: a23453a9-8b9f-5d48-b9fd-0bb2d7520e3d
+kind: scenario
+code: SCN-MENU-AVAILABLE
+name: Меню исключает отсутствующие позиции
+description: Контракт чтения и содержание списка.
+status: draft
+scope_refs:
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+steps:
+  - keyword: Given
+    text: У факела остаток 0, у зелья остаток 2.
+  - keyword: When
+    text: Трактирщик открывает меню.
+  - keyword: Then
+    text: Касса показывает зелье с категорией, ценой и остатком. Факел отсутствует.
+expected:
+  - Касса показывает зелье с категорией, ценой и остатком. Факел отсутствует.

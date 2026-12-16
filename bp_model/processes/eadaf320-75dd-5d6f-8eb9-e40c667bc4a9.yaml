@@ -1,0 +1,108 @@
+id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+kind: process
+code: PRC-ADVENTURERS
+name: Загрузить героев и показать баланс
+description: Позволяет выбрать героя и обновляет баланс текущего героя после операции.
+status: draft
+rule_bindings:
+  delivery:
+    kind: rule
+    id: 0282adec-7d2b-53b7-bb97-7cd1f0145dc0
+goal: Показан кошелёк выбранного героя
+scope: Рабочее место и API таверны «У Одноглазого Бехолдера»
+inputs:
+  - Нужен список героев или актуальный баланс
+outputs:
+  - Имя, класс и актуальный баланс выбранного героя
+nodes:
+  - id: start
+    kind: start
+    name: Нужен список героев или актуальный баланс
+  - id: loading
+    kind: action
+    name: Показать загрузку списка
+    ref:
+      kind: action
+      id: d63d1467-011a-541e-bbde-4bbec25e4720
+  - id: read
+    kind: action
+    name: Получить список героев
+    ref:
+      kind: action
+      id: fa1b8b8d-3348-579c-9b90-453c1d05ece3
+  - id: loaded
+    kind: decision
+    name: Данные получены?
+  - id: show
+    kind: action
+    name: Выбрать героя и показать кошелёк
+    ref:
+      kind: action
+      id: 15e4a18b-97e9-57d4-8481-42644d239f20
+  - id: read-error
+    kind: action
+    name: Показать сбой загрузки
+    ref:
+      kind: action
+      id: 278e2f66-7ae1-50a1-896e-4e3229466cf8
+  - id: end-error
+    kind: end
+    name: Загрузка завершилась ошибкой
+  - id: end
+    kind: end
+    name: Показан кошелёк выбранного героя
+edges:
+  - id: e-start-loading
+    source: start
+    target: loading
+    flow_type: normal
+  - id: e-loading-read
+    source: loading
+    target: read
+    flow_type: normal
+  - id: e-read-loaded
+    source: read
+    target: loaded
+    flow_type: normal
+  - id: e-loaded-read-error
+    source: loaded
+    target: read-error
+    flow_type: conditional
+    default: true
+    label: Сбой
+  - id: e-read-error-end-error
+    source: read-error
+    target: end-error
+    flow_type: normal
+  - id: e-show-end
+    source: show
+    target: end
+    flow_type: normal
+  - id: e-loaded-show
+    source: loaded
+    target: show
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: list_loaded
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+related_refs:
+  - kind: entity
+    id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+  - kind: actor
+    id: 781744b4-5aa8-5cd0-bf57-0c53e4923c01
+  - kind: actor
+    id: b95e9ffb-af15-52f0-b8a3-67fe15e2ba4f
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116

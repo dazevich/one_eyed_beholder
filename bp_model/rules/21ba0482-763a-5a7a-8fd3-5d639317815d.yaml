@@ -1,0 +1,17 @@
+id: 21ba0482-763a-5a7a-8fd3-5d639317815d
+kind: rule
+code: RUL-REPLAY
+name: Точный повтор возвращает сохранённый результат
+description: Ключ идентифицирует намерение купить товар или сдать лут.
+status: draft
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: При совпавшем запросе вернуть сохранённый статус и тело ответа без бизнес-проверок и повторных изменений. Одновременные точные повторы дают единственный эффект.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

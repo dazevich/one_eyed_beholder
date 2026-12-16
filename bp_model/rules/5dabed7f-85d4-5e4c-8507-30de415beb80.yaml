@@ -1,0 +1,37 @@
+id: 5dabed7f-85d4-5e4c-8507-30de415beb80
+kind: rule
+code: RUL-SCROLL
+name: Свитки доступны волшебникам
+description: Вторая бизнес-проверка действует только для категории scroll.
+status: draft
+rule_type: constraint
+condition:
+  type: logical
+  logical_op: and
+  operands:
+    - type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+        path: category
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: scroll
+    - type: comparison
+      comparison_op: ne
+      left:
+        type: attr_ref
+        entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+        path: character_class
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: wizard
+outcome: Вернуть 403 cannot_read_magic. Баланс и склад остаются прежними.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

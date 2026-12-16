@@ -1,0 +1,31 @@
+id: 70e5e623-3440-5719-af96-b566809e0922
+kind: decision
+code: DEC-PRICE
+name: Расчёт стоимости покупки
+description: Определяет скидку для валидного количества. Правила расчёта итога общие для API и предварительной цены интерфейса.
+status: draft
+hit_policy: FIRST
+inputs:
+  - id: quantity
+    name: Количество единиц
+    type: integer
+outputs:
+  - id: discount_percent
+    name: Скидка в процентах
+    type: integer
+rows:
+  - id: regular
+    inputs:
+      quantity: < 3
+    outputs:
+      discount_percent: "0"
+  - id: bulk
+    inputs:
+      quantity: '>= 3'
+    outputs:
+      discount_percent: "10"
+rule_refs:
+  - kind: rule
+    id: 5152e698-8091-546d-a81b-e6347083742c
+  - kind: rule
+    id: ba1b61e1-e24e-5a83-9c72-202004710563

@@ -1,0 +1,62 @@
+id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+kind: entity
+code: ENT-ADVENTURER
+name: Герой (Adventurer)
+description: Покупатель и владелец кошелька.
+status: draft
+entity_type: business_object
+attributes:
+  - name: id
+    type: string
+    required: true
+    description: Идентификатор героя. Тип идентификатора в HTTP-контракте предстоит определить.
+  - name: name
+    type: string
+    required: true
+    description: Имя героя.
+  - name: character_class
+    type: string
+    required: true
+    description: Один из классов fighter, wizard, rogue.
+  - name: gold_pieces
+    type: integer
+    required: true
+    description: Баланс целыми золотыми монетами.
+invariants:
+  - id: hero-class
+    name: Допустимый класс
+    condition:
+      type: membership
+      membership_op: in
+      item:
+        type: attr_ref
+        entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+        path: character_class
+        check: value
+      collection:
+        type: literal
+        value_type: list
+        list_value:
+          - type: literal
+            value_type: string
+            string_value: fighter
+          - type: literal
+            value_type: string
+            string_value: wizard
+          - type: literal
+            value_type: string
+            string_value: rogue
+  - id: nonnegative-gold
+    name: Неотрицательный баланс
+    condition:
+      type: comparison
+      comparison_op: gte
+      left:
+        type: attr_ref
+        entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+        path: gold_pieces
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 0

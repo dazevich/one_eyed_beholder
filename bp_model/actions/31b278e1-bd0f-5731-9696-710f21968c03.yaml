@@ -1,0 +1,13 @@
+id: 31b278e1-bd0f-5731-9696-710f21968c03
+kind: action
+code: ACN-SHOW-MENU
+name: Показать меню
+description: Для каждого доступного товара показывает название, категорию, цену за единицу и остаток.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Непустой список товаров
+outputs:
+  - Список доступных товаров на странице

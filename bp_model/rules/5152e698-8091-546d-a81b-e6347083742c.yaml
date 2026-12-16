@@ -1,0 +1,23 @@
+id: 5152e698-8091-546d-a81b-e6347083742c
+kind: rule
+code: RUL-BASE-PRICE
+name: Полная цена для одной или двух единиц
+description: Для валидного количества 1 или 2 скидки нет.
+status: draft
+rule_type: derivation
+condition:
+  type: comparison
+  comparison_op: lt
+  left:
+    type: attr_ref
+    entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+    path: quantity
+    check: value
+  right:
+    type: literal
+    value_type: number
+    number_value: 3
+outcome: Итог равен произведению цены на количество.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

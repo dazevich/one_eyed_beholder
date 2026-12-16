@@ -1,0 +1,155 @@
+id: 60a2ca96-183f-5d12-8bff-1ae87c44b278
+kind: layout
+code: LAY-ORDER
+name: Раскладка · Продать товар герою
+description: Раскладка узлов для первого открытия процесса.
+status: draft
+target_ref:
+  kind: process
+  id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+nodes:
+  - node_id: start
+    x: 580
+    "y": 0
+    width: 225
+    height: 68
+  - node_id: prepare
+    x: 580
+    "y": 140
+    width: 225
+    height: 68
+  - node_id: retry
+    x: 0
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: send
+    x: 580
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: received
+    x: 580
+    "y": 420
+    width: 225
+    height: 68
+  - node_id: invalid
+    x: 290
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: valid
+    x: 580
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: key
+    x: 580
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: replay
+    x: 290
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: key-state
+    x: 580
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: conflict
+    x: 870
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: snapshot
+    x: 580
+    "y": 980
+    width: 225
+    height: 68
+  - node_id: stock
+    x: 580
+    "y": 1120
+    width: 225
+    height: 68
+  - node_id: scroll
+    x: 580
+    "y": 1260
+    width: 225
+    height: 68
+  - node_id: reject
+    x: 290
+    "y": 1400
+    width: 225
+    height: 68
+  - node_id: price
+    x: 580
+    "y": 1400
+    width: 225
+    height: 68
+  - node_id: gold
+    x: 580
+    "y": 1540
+    width: 225
+    height: 68
+  - node_id: pay
+    x: 580
+    "y": 1680
+    width: 225
+    height: 68
+  - node_id: paid
+    x: 580
+    "y": 1820
+    width: 225
+    height: 68
+  - node_id: delivery
+    x: 290
+    "y": 1960
+    width: 225
+    height: 68
+  - node_id: response
+    x: 580
+    "y": 2100
+    width: 225
+    height: 68
+  - node_id: error
+    x: 290
+    "y": 2240
+    width: 225
+    height: 68
+  - node_id: receipt
+    x: 580
+    "y": 2240
+    width: 225
+    height: 68
+  - node_id: error-type
+    x: 290
+    "y": 2380
+    width: 225
+    height: 68
+  - node_id: balance
+    x: 580
+    "y": 2380
+    width: 225
+    height: 68
+  - node_id: menu-error
+    x: 0
+    "y": 2520
+    width: 225
+    height: 68
+  - node_id: menu-paid
+    x: 580
+    "y": 2520
+    width: 225
+    height: 68
+  - node_id: end-error
+    x: 290
+    "y": 2660
+    width: 225
+    height: 68
+  - node_id: end-success
+    x: 580
+    "y": 2660
+    width: 225
+    height: 68

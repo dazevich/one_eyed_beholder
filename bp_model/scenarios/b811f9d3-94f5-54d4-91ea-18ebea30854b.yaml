@@ -1,0 +1,24 @@
+id: b811f9d3-94f5-54d4-91ea-18ebea30854b
+kind: scenario
+code: SCN-ORDER-FIGHTER-SCROLL
+name: Воин получает отказ при покупке свитка
+description: Обязательный сквозной тест ошибки в интерфейсе.
+status: draft
+tags:
+  - backend
+  - frontend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: Выбран воин, в меню есть свиток и золота достаточно.
+  - keyword: When
+    text: Трактирщик подтверждает покупку свитка за воина.
+  - keyword: Then
+    text: API возвращает 403 cannot_read_magic, интерфейс показывает понятную причину.
+  - keyword: And
+    text: Чек не появляется, баланс и остаток сохраняются.
+expected:
+  - API возвращает 403 cannot_read_magic, интерфейс показывает понятную причину.
+  - Чек не появляется, баланс и остаток сохраняются.

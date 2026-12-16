@@ -1,0 +1,24 @@
+id: f9256450-e1c3-5f8c-813f-910ad8372139
+kind: rule
+code: RUL-STOCK
+name: Хватит ли товара
+description: Первая бизнес-проверка покупки использует актуальный остаток.
+status: draft
+rule_type: constraint
+condition:
+  type: comparison
+  comparison_op: lt
+  left:
+    type: attr_ref
+    entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+    path: stock
+    check: value
+  right:
+    type: attr_ref
+    entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+    path: quantity
+    check: value
+outcome: Вернуть 409 out_of_stock. Баланс и склад остаются прежними.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

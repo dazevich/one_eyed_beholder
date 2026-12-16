@@ -1,0 +1,52 @@
+id: 7452577c-35f1-5308-b0bd-d046ff57507a
+kind: decision
+code: DEC-ORDER-RESULT
+name: Приоритет отказов покупки
+description: Определяет первый применимый отказ. Граф покупки вычисляет цену только после проверки склада и класса.
+status: draft
+hit_policy: FIRST
+inputs:
+  - id: stock_short
+    name: Остаток меньше количества
+    type: boolean
+  - id: scroll_blocked
+    name: Свиток запрашивает герой другого класса
+    type: boolean
+  - id: gold_short
+    name: Золота меньше итоговой цены
+    type: boolean
+outputs:
+  - id: result
+    name: Исход
+    type: string
+rows:
+  - id: stock
+    inputs:
+      gold_short: '*'
+      scroll_blocked: '*'
+      stock_short: "true"
+    outputs:
+      result: out_of_stock
+  - id: scroll
+    inputs:
+      gold_short: '*'
+      scroll_blocked: "true"
+      stock_short: "false"
+    outputs:
+      result: cannot_read_magic
+  - id: gold
+    inputs:
+      gold_short: "true"
+      scroll_blocked: "false"
+      stock_short: "false"
+    outputs:
+      result: not_enough_gold
+fallback:
+  result: paid
+rule_refs:
+  - kind: rule
+    id: f9256450-e1c3-5f8c-813f-910ad8372139
+  - kind: rule
+    id: 5dabed7f-85d4-5e4c-8507-30de415beb80
+  - kind: rule
+    id: b600317c-4010-545d-8322-bd13cc3f0a79

@@ -1,0 +1,7 @@
+id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+kind: actor
+code: ACT-WEB
+name: Рабочее место трактирщика
+description: Одна веб-страница для работы с героями, меню, покупками и сдачей лута.
+status: draft
+actor_type: system

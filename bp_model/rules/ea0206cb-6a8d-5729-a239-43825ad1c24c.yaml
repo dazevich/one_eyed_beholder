@@ -1,0 +1,19 @@
+id: ea0206cb-6a8d-5729-a239-43825ad1c24c
+kind: rule
+code: RUL-KEY-POLICY
+name: Политика хранения и конфликта ключей
+description: Рабочее допущение для черновика SDD.
+status: draft
+tags:
+  - допущение
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: Хранить ключ на срок жизни демобазы, включая зафиксированные бизнес-отказы. Для изменённой операции или данных вернуть 409 без изменения исходной записи.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

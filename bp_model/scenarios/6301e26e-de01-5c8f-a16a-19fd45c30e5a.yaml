@@ -1,0 +1,23 @@
+id: 6301e26e-de01-5c8f-a16a-19fd45c30e5a
+kind: scenario
+code: SCN-ORDER-REPLAY
+name: Потерян ответ на успешную покупку
+description: Сетевой повтор покупки возвращает сохранённый чек.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У героя 20 gp, на складе последний факел по 7 gp.
+  - keyword: When
+    text: Покупка проходит, ответ теряется, трактирщик повторяет запрос с тем же ключом и данными.
+  - keyword: Then
+    text: Возвращается сохранённый чек paid на 7 gp.
+  - keyword: And
+    text: Баланс равен 13 gp, остаток равен нулю.
+expected:
+  - Возвращается сохранённый чек paid на 7 gp.
+  - Баланс равен 13 gp, остаток равен нулю.

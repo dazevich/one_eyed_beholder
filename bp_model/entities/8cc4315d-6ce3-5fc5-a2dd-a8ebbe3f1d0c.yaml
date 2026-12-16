@@ -1,0 +1,66 @@
+id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+kind: entity
+code: ENT-ITEM
+name: Товар (Item)
+description: Позиция меню с ценой и текущим складским остатком.
+status: draft
+entity_type: business_object
+attributes:
+  - name: id
+    type: string
+    required: true
+    description: Идентификатор товара. Тип идентификатора в HTTP-контракте предстоит определить.
+  - name: name
+    type: string
+    required: true
+    description: Название товара.
+  - name: category
+    type: string
+    required: true
+    description: Одна из категорий potion, scroll, gear.
+  - name: price_gp
+    type: integer
+    required: true
+    description: Цена одной единицы в gp.
+  - name: stock
+    type: integer
+    required: true
+    description: Число единиц на складе.
+invariants:
+  - id: item-category
+    name: Допустимая категория
+    condition:
+      type: membership
+      membership_op: in
+      item:
+        type: attr_ref
+        entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+        path: category
+        check: value
+      collection:
+        type: literal
+        value_type: list
+        list_value:
+          - type: literal
+            value_type: string
+            string_value: potion
+          - type: literal
+            value_type: string
+            string_value: scroll
+          - type: literal
+            value_type: string
+            string_value: gear
+  - id: nonnegative-stock
+    name: Неотрицательный остаток
+    condition:
+      type: comparison
+      comparison_op: gte
+      left:
+        type: attr_ref
+        entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+        path: stock
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 0

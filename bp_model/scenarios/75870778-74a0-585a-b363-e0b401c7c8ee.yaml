@@ -1,0 +1,22 @@
+id: 75870778-74a0-585a-b363-e0b401c7c8ee
+kind: scenario
+code: SCN-INPUT-NON-INTEGER
+name: Касса отклоняет дробное или неположительное значение
+description: Ограничения на целое количество и сумму.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+steps:
+  - keyword: Given
+    text: Оформляется покупка либо сдача лута.
+  - keyword: When
+    text: В соответствующее поле вводят 0, −1 либо 1,5.
+  - keyword: Then
+    text: Интерфейс не отправляет форму. При прямой отправке API отклоняет такие данные без изменения баланса и склада.
+expected:
+  - Интерфейс не отправляет форму. При прямой отправке API отклоняет такие данные без изменения баланса и склада.

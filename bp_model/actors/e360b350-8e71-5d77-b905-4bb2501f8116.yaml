@@ -1,0 +1,7 @@
+id: e360b350-8e71-5d77-b905-4bb2501f8116
+kind: actor
+code: ACT-API
+name: API таверны
+description: Проверяет бизнес-правила и ведёт согласованный учёт кошельков, склада и результатов операций.
+status: draft
+actor_type: system

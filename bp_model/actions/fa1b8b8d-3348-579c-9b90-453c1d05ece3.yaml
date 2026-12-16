@@ -1,0 +1,15 @@
+id: fa1b8b8d-3348-579c-9b90-453c1d05ece3
+kind: action
+code: ACN-READ-HEROES
+name: Получить список героев
+description: GET /api/v1/adventurers возвращает id, name, character_class и gold_pieces для каждого героя.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116
+inputs:
+  - Запрос списка героев
+outputs:
+  - Актуальный список героев с балансами

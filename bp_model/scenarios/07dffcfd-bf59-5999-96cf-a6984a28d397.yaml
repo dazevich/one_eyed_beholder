@@ -1,0 +1,25 @@
+id: 07dffcfd-bf59-5999-96cf-a6984a28d397
+kind: scenario
+code: SCN-ORDER-STOCK-FIRST
+name: Нехватка свитков имеет приоритет
+description: Первое нарушение определяет ответ.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+steps:
+  - keyword: Given
+    text: Воин без золота запросил два свитка, на складе остался один.
+  - keyword: When
+    text: Касса отправляет запрос покупки.
+  - keyword: Then
+    text: API возвращает 409 out_of_stock, баланс и склад сохраняются.
+  - keyword: And
+    text: Интерфейс обновляет меню.
+expected:
+  - API возвращает 409 out_of_stock, баланс и склад сохраняются.
+  - Интерфейс обновляет меню.

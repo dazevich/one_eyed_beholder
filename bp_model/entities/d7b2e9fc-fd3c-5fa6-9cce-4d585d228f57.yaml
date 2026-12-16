@@ -1,0 +1,16 @@
+id: d7b2e9fc-fd3c-5fa6-9cce-4d585d228f57
+kind: entity
+code: ENT-BUSINESS-ERROR
+name: Бизнес-ошибка покупки
+description: Причина отказа и соответствующий HTTP-статус.
+status: draft
+entity_type: value_object
+attributes:
+  - name: code
+    type: string
+    required: true
+    description: Код out_of_stock, cannot_read_magic или not_enough_gold.
+  - name: http_status
+    type: integer
+    required: true
+    description: HTTP-статус из правила покупки.

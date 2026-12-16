@@ -1,0 +1,23 @@
+id: 322f839e-ec14-5095-8e5c-e1b6216ae115
+kind: scenario
+code: SCN-ORDER-REJECT-REPLAY
+name: Повтор воспроизводит зафиксированный бизнес-отказ
+description: Критерий основан на рабочем допущении модели.
+status: draft
+tags:
+  - backend
+  - допущение
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+steps:
+  - keyword: Given
+    text: Покупка отклонена из-за недостатка золота, затем герой пополнил кошелёк.
+  - keyword: When
+    text: Клиент повторяет тот же заказ с прежними ключом и данными.
+  - keyword: Then
+    text: API возвращает прежний 400 not_enough_gold. Новая покупка требует нового ключа.
+expected:
+  - API возвращает прежний 400 not_enough_gold. Новая покупка требует нового ключа.

@@ -1,0 +1,23 @@
+id: 8926e2a5-13a1-5e74-8563-647ea0347572
+kind: rule
+code: RUL-MENU
+name: Меню содержит только доступные товары
+description: Правило видимости каталога.
+status: draft
+rule_type: permission
+condition:
+  type: comparison
+  comparison_op: gt
+  left:
+    type: attr_ref
+    entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+    path: stock
+    check: value
+  right:
+    type: literal
+    value_type: number
+    number_value: 0
+outcome: Вернуть товар в меню при положительном остатке.
+scope_refs:
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a

@@ -1,0 +1,23 @@
+id: 0282adec-7d2b-53b7-bb97-7cd1f0145dc0
+kind: rule
+code: RUL-DELIVERY
+name: Комплект поставки тестового задания
+description: Критерии запуска, демонстрации и проверки результата.
+status: draft
+tags:
+  - поставка
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: Запуск фронтенда, API и реляционной БД одной Docker-командой. Миграции и демоданные со всеми классами и категориями, запасом для скидки и доступным свитком. В репозитории исходники, .env.example, команды запуска и тестов и адрес интерфейса. Бэкенд-тесты покрывают правила, идемпотентность и конкурентную покупку последней единицы. Фронтенд-тесты покрывают покупку с обновлением баланса и остатка и отказ воину при покупке свитка.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+  - kind: process
+    id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9

@@ -1,0 +1,13 @@
+id: d63d1467-011a-541e-bbde-4bbec25e4720
+kind: action
+code: ACN-READ-STATUS
+name: Показать загрузку списка
+description: Показывает состояние загрузки, пока запрос чтения выполняется.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Потребность в чтении актуальных данных
+outputs:
+  - Индикатор загрузки

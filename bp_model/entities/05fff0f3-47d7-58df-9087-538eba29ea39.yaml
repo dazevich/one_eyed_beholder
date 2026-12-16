@@ -1,0 +1,42 @@
+id: 05fff0f3-47d7-58df-9087-538eba29ea39
+kind: entity
+code: ENT-LOOT-REQUEST
+name: Запрос сдачи лута
+description: Данные POST /api/v1/adventurers/{id}/loot и идентификатор героя из пути.
+status: draft
+entity_type: value_object
+attributes:
+  - name: idempotency_key
+    type: string
+    required: true
+    description: Идентификатор намерения. Сохраняется при точном сетевом повторе.
+  - name: adventurer_id
+    type: string
+    required: true
+    description: Идентификатор героя из пути запроса.
+  - name: gold_earned
+    type: integer
+    required: true
+    description: Число заработанных золотых больше нуля.
+relations:
+  - name: adventurer
+    target_ref:
+      kind: entity
+      id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+    cardinality: 1..1
+    description: Владелец пополняемого кошелька.
+invariants:
+  - id: positive-loot
+    name: Положительная сумма лута
+    condition:
+      type: comparison
+      comparison_op: gt
+      left:
+        type: attr_ref
+        entity_id: 05fff0f3-47d7-58df-9087-538eba29ea39
+        path: gold_earned
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 0

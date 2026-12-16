@@ -1,0 +1,18 @@
+id: be624f93-fe2e-53f4-9291-02f5c87781eb
+kind: event
+code: EVT-PAID
+name: Покупка оплачена
+description: Покупка зафиксирована, золото списано и товар выдан со склада.
+status: draft
+entity_refs:
+  - kind: entity
+    id: b6d29d7b-a0bf-5696-97be-2af2098fccd8
+  - kind: entity
+    id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+  - kind: entity
+    id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+payload:
+  - name: total_gp
+    type: integer
+    required: true
+    description: Итог из чека.

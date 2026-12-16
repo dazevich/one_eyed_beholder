@@ -1,0 +1,15 @@
+id: 81c86f48-8773-5561-9b0a-c69705996d1c
+kind: action
+code: ACN-READ-MENU
+name: Получить доступные товары
+description: GET /api/v1/menu возвращает только товары с остатком больше нуля.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116
+inputs:
+  - Запрос меню
+outputs:
+  - Актуальный список товаров

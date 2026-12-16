@@ -1,0 +1,15 @@
+id: 39efb8a9-327d-59b1-ad04-a2b8f88f1ff6
+kind: action
+code: ACN-CREDIT
+name: Зафиксировать сдачу лута
+description: Атомарно увеличивает баланс героя и фиксирует результат по ключу. Начисление согласуется с другими изменениями того же кошелька.
+status: draft
+actor_refs:
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116
+inputs:
+  - Герой, gold_earned и ключ
+outputs:
+  - Успешный результат пополнения
+effects:
+  - Баланс увеличен на gold_earned

@@ -1,0 +1,36 @@
+id: d295cf84-0fd6-5f2f-bbab-9c4cb03446b7
+kind: decision
+code: DEC-REPLAY
+name: Результат по ключу операции
+description: Определяет, выполнять ли изменения для валидного запроса.
+status: draft
+hit_policy: FIRST
+inputs:
+  - id: state
+    name: Состояние ключа
+    type: string
+outputs:
+  - id: result
+    name: Маршрут
+    type: string
+rows:
+  - id: fresh
+    inputs:
+      state: new
+    outputs:
+      result: execute
+  - id: same
+    inputs:
+      state: same
+    outputs:
+      result: replay
+  - id: different
+    inputs:
+      state: different
+    outputs:
+      result: conflict
+rule_refs:
+  - kind: rule
+    id: 21ba0482-763a-5a7a-8fd3-5d639317815d
+  - kind: rule
+    id: ea0206cb-6a8d-5729-a239-43825ad1c24c

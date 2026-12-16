@@ -1,0 +1,15 @@
+id: 1c2d0c10-7a9a-51c1-bf2c-eae66de0498b
+kind: open_question
+code: QST-KEY
+name: Границы действия ключа и срок хранения
+description: Черновик предполагает конфликт при смене данных или операции и хранение результата на срок жизни демобазы.
+status: draft
+question: Зафиксировать ли единое пространство ключей для двух операций и какой срок хранения указать в API-контракте?
+resolution: open
+related_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: rule
+    id: ea0206cb-6a8d-5729-a239-43825ad1c24c

@@ -1,0 +1,22 @@
+id: 27009026-f38d-5af0-9cac-c9396b536287
+kind: scenario
+code: SCN-LOOT-SUCCESS
+name: Сдача лута обновляет кошелёк
+description: Успешное начисление видно трактирщику.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: process
+    id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+steps:
+  - keyword: Given
+    text: На счету героя 10 gp.
+  - keyword: When
+    text: Трактирщик подтверждает сдачу лута на 8 gp.
+  - keyword: Then
+    text: После успеха интерфейс показывает баланс 18 gp без перезагрузки.
+expected:
+  - После успеха интерфейс показывает баланс 18 gp без перезагрузки.

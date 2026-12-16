@@ -1,0 +1,23 @@
+id: 5e297d36-a21e-5938-9957-871cc4fdabd6
+kind: rule
+code: RUL-LOOT
+name: Положительная целая сумма лута
+description: Начисление выражается в целых gp.
+status: draft
+rule_type: constraint
+condition:
+  type: comparison
+  comparison_op: gt
+  left:
+    type: attr_ref
+    entity_id: 05fff0f3-47d7-58df-9087-538eba29ea39
+    path: gold_earned
+    check: value
+  right:
+    type: literal
+    value_type: number
+    number_value: 0
+outcome: Валидная операция увеличивает баланс героя на gold_earned один раз и сохраняет результат вместе с начислением.
+scope_refs:
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

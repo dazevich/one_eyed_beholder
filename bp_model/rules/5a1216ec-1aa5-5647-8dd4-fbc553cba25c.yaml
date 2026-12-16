@@ -1,0 +1,17 @@
+id: 5a1216ec-1aa5-5647-8dd4-fbc553cba25c
+kind: rule
+code: RUL-UI-REFRESH
+name: Интерфейс сверяет отображение с API
+description: Обновление после полученного результата происходит без перезагрузки.
+status: draft
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: После оплаты показать чек из API и обновить баланс и меню. При out_of_stock обновить меню. После сдачи лута обновить баланс.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

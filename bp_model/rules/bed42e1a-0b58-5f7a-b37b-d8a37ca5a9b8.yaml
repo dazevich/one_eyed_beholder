@@ -1,0 +1,17 @@
+id: bed42e1a-0b58-5f7a-b37b-d8a37ca5a9b8
+kind: rule
+code: RUL-CONCURRENT
+name: Баланс и остаток при конкуренции
+description: Проверки и изменения применяются к согласованному состоянию.
+status: draft
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: Параллельные покупки, включая покупки разных товаров одним героем, не могут привести к отрицательному балансу или остатку. Сдача лута сохраняет каждое отдельное начисление.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

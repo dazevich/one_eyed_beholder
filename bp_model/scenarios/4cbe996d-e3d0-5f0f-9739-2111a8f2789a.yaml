@@ -1,0 +1,20 @@
+id: 4cbe996d-e3d0-5f0f-9739-2111a8f2789a
+kind: scenario
+code: SCN-LOOT-REPLAY
+name: Потерян ответ на сдачу лута
+description: Сетевой повтор начисления сохраняет единственный эффект.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+steps:
+  - keyword: Given
+    text: У героя 10 gp, начисление на 8 gp зафиксировано, но ответ потерян.
+  - keyword: When
+    text: Трактирщик повторяет те же данные с исходным ключом.
+  - keyword: Then
+    text: API возвращает сохранённый результат, баланс остаётся 18 gp.
+expected:
+  - API возвращает сохранённый результат, баланс остаётся 18 gp.

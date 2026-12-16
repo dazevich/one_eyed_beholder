@@ -1,0 +1,13 @@
+id: c21d7c6e-eb0d-5607-aed4-feb8033e3f5e
+kind: action
+code: ACN-SHOW-RECEIPT
+name: Показать чек
+description: Показывает статус paid и фактический итог из ответа API.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Чек API
+outputs:
+  - Чек в интерфейсе

@@ -1,0 +1,105 @@
+id: d0c63d76-4152-5b08-b2f3-c51b00fae1ba
+kind: layout
+code: LAY-LOOT
+name: Раскладка · Принять лут героя
+description: Раскладка узлов для первого открытия процесса.
+status: draft
+target_ref:
+  kind: process
+  id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+nodes:
+  - node_id: start
+    x: 580
+    "y": 0
+    width: 225
+    height: 68
+  - node_id: prepare
+    x: 580
+    "y": 140
+    width: 225
+    height: 68
+  - node_id: retry
+    x: 0
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: send
+    x: 580
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: received
+    x: 580
+    "y": 420
+    width: 225
+    height: 68
+  - node_id: invalid
+    x: 290
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: valid
+    x: 580
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: key
+    x: 580
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: replay
+    x: 290
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: key-state
+    x: 580
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: conflict
+    x: 870
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: credit
+    x: 580
+    "y": 980
+    width: 225
+    height: 68
+  - node_id: credited
+    x: 580
+    "y": 1120
+    width: 225
+    height: 68
+  - node_id: delivery
+    x: 290
+    "y": 1260
+    width: 225
+    height: 68
+  - node_id: response
+    x: 580
+    "y": 1400
+    width: 225
+    height: 68
+  - node_id: error
+    x: 290
+    "y": 1540
+    width: 225
+    height: 68
+  - node_id: balance
+    x: 580
+    "y": 1540
+    width: 225
+    height: 68
+  - node_id: end-error
+    x: 290
+    "y": 1680
+    width: 225
+    height: 68
+  - node_id: end-success
+    x: 580
+    "y": 1680
+    width: 225
+    height: 68

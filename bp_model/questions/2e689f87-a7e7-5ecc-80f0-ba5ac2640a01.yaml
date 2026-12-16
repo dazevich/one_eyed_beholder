@@ -1,0 +1,15 @@
+id: 2e689f87-a7e7-5ecc-80f0-ba5ac2640a01
+kind: open_question
+code: QST-FAILURES
+name: Повторы отклонённых операций
+description: Черновик сохраняет бизнес-отказы покупки после проверки входных данных.
+status: draft
+question: Какие отклонённые запросы фиксируются по ключу помимо трёх заданных бизнес-отказов?
+resolution: open
+related_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: rule
+    id: ea0206cb-6a8d-5729-a239-43825ad1c24c

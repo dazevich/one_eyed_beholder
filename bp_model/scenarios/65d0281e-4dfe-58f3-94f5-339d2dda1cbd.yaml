@@ -1,0 +1,21 @@
+id: 65d0281e-4dfe-58f3-94f5-339d2dda1cbd
+kind: scenario
+code: SCN-LOOT-RACE
+name: Параллельные повторы одного начисления
+description: Единственный эффект даже при одновременных запросах.
+status: draft
+tags:
+  - backend
+  - concurrency
+scope_refs:
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+steps:
+  - keyword: Given
+    text: У героя 10 gp.
+  - keyword: When
+    text: Два запроса начисления 8 gp одновременно приходят с тем же ключом и теми же данными.
+  - keyword: Then
+    text: Оба получили один и тот же результат, итоговый баланс равен 18 gp.
+expected:
+  - Оба получили один и тот же результат, итоговый баланс равен 18 gp.

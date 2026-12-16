@@ -1,0 +1,18 @@
+id: 80dd6a19-4f0f-55d5-815b-6df2100c2084
+kind: scenario
+code: SCN-HERO-SELECTION
+name: Выбор героя обновляет сведения в кассе
+description: Контракт чтения героев и отображение выбранного кошелька.
+status: draft
+scope_refs:
+  - kind: process
+    id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+steps:
+  - keyword: Given
+    text: Список содержит нескольких героев с разными классами и балансами.
+  - keyword: When
+    text: Трактирщик выбирает героя из списка.
+  - keyword: Then
+    text: Показаны имя, класс и актуальный баланс выбранного героя.
+expected:
+  - Показаны имя, класс и актуальный баланс выбранного героя.

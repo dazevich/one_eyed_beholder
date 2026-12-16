@@ -1,0 +1,20 @@
+id: 4e6b924b-7f58-55d3-b201-427436644148
+kind: scenario
+code: SCN-ORDER-NO-BULK
+name: Две единицы покупаются без скидки
+description: Нижняя граница порога скидки и точное покрытие цены.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У героя 14 gp, на складе два факела по 7 gp.
+  - keyword: When
+    text: Герой покупает оба факела одним заказом.
+  - keyword: Then
+    text: Чек paid содержит итог 14 gp, баланс и остаток равны нулю.
+expected:
+  - Чек paid содержит итог 14 gp, баланс и остаток равны нулю.

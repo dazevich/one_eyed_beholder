@@ -1,0 +1,24 @@
+id: 7c613433-219b-5836-856e-dc7dd9f74b76
+kind: state_machine
+code: SM-IDEMPOTENCY
+name: Жизненный цикл результата по ключу
+description: Логическая модель обработки одного намерения. Состояние обработки не требует отдельной строки или видимого промежуточного статуса.
+status: draft
+entity_ref:
+  kind: entity
+  id: 413dea78-3ca4-5d66-9ecc-9c474ca12a40
+states:
+  - id: processing
+    name: Запрос обрабатывается
+    initial: true
+  - id: recorded
+    name: Результат сохранён
+    terminal: true
+transitions:
+  - id: record
+    from: processing
+    to: recorded
+    trigger_ref:
+      kind: event
+      id: 4173072d-246d-5b78-b00b-804e45d655b6
+    flow_type: normal

@@ -1,0 +1,52 @@
+id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+kind: entity
+code: ENT-ORDER-REQUEST
+name: Запрос покупки
+description: Данные POST /api/v1/orders.
+status: draft
+entity_type: value_object
+attributes:
+  - name: idempotency_key
+    type: string
+    required: true
+    description: Идентификатор намерения. Сохраняется при точном сетевом повторе.
+  - name: adventurer_id
+    type: string
+    required: true
+    description: Идентификатор героя.
+  - name: item_id
+    type: string
+    required: true
+    description: Идентификатор товара.
+  - name: quantity
+    type: integer
+    required: true
+    description: Целое количество от одной единицы.
+relations:
+  - name: adventurer
+    target_ref:
+      kind: entity
+      id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+    cardinality: 1..1
+    description: Покупатель.
+  - name: item
+    target_ref:
+      kind: entity
+      id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+    cardinality: 1..1
+    description: Покупаемый товар.
+invariants:
+  - id: positive-quantity
+    name: Количество от одной единицы
+    condition:
+      type: comparison
+      comparison_op: gte
+      left:
+        type: attr_ref
+        entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+        path: quantity
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 1

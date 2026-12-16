@@ -1,0 +1,20 @@
+id: 8d667fe0-8f5a-5077-9978-1e571d9a07c9
+kind: scenario
+code: SCN-ORDER-ROGUE-SCROLL
+name: Плут не может купить свиток
+description: Проверка третьего класса и приоритета ограничения над кошельком.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У плута 0 gp, а на складе есть свиток ценой 12 gp.
+  - keyword: When
+    text: Касса отправляет заказ на один свиток.
+  - keyword: Then
+    text: API возвращает 403 cannot_read_magic. Склад и баланс сохраняются.
+expected:
+  - API возвращает 403 cannot_read_magic. Склад и баланс сохраняются.

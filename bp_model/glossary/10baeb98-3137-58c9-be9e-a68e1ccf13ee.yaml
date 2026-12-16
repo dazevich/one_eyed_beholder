@@ -1,0 +1,14 @@
+id: 10baeb98-3137-58c9-be9e-a68e1ccf13ee
+kind: glossary_term
+code: TERM-LOOT
+name: Лут
+description: Добыча героя, за которую трактирщик начисляет указанное число золотых.
+status: draft
+definition: Добыча героя, за которую трактирщик начисляет указанное число золотых.
+aliases:
+  - loot
+related_refs:
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - kind: entity
+    id: 05fff0f3-47d7-58df-9087-538eba29ea39

@@ -1,0 +1,45 @@
+id: 4d10096a-710a-53e8-8051-bf3415f0d7a1
+kind: collaboration
+code: COL-LOOT
+name: Обмен при сдаче лута
+description: Запросы и результаты между рабочим местом и API.
+status: draft
+pools:
+  - id: web
+    name: Веб-касса
+    actor_ref:
+      kind: actor
+      id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - id: api
+    name: API таверны
+    actor_ref:
+      kind: actor
+      id: e360b350-8e71-5d77-b905-4bb2501f8116
+    process_ref:
+      kind: process
+      id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+message_edges:
+  - id: request
+    source_pool_id: web
+    target_pool_id: api
+    target_node_id: valid
+    payload_ref:
+      kind: entity
+      id: 05fff0f3-47d7-58df-9087-538eba29ea39
+    label: Запрос или его точный сетевой повтор
+    correlation:
+      - idempotency_key
+  - id: result
+    source_pool_id: api
+    target_pool_id: web
+    source_node_id: replay
+    label: Сохранённый ответ на точный повтор
+    correlation:
+      - idempotency_key
+  - id: credit-confirmed
+    source_pool_id: api
+    target_pool_id: web
+    source_node_id: credited
+    label: Ответ об успешном пополнении
+    correlation:
+      - idempotency_key

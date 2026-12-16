@@ -1,0 +1,24 @@
+id: 6c5205fa-ea30-5f41-8ad4-dc8aa4c9b3a0
+kind: scenario
+code: SCN-ORDER-RACE-WALLET
+name: Два заказа расходуют один кошелёк
+description: Инвариант баланса при покупке разных товаров.
+status: draft
+tags:
+  - backend
+  - concurrency
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У героя 20 gp, две доступные позиции стоят по 15 gp.
+  - keyword: When
+    text: Касса одновременно отправляет два заказа с разными ключами.
+  - keyword: Then
+    text: Один заказ оплачен, второй получает 400 not_enough_gold.
+  - keyword: And
+    text: Баланс героя равен 5 gp, на единицу уменьшается остаток только одной позиции.
+expected:
+  - Один заказ оплачен, второй получает 400 not_enough_gold.
+  - Баланс героя равен 5 gp, на единицу уменьшается остаток только одной позиции.

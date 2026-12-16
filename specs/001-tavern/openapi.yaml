@@ -1,0 +1,254 @@
+openapi: 3.1.0
+info:
+  title: Касса таверны «У Одноглазого Бехолдера»
+  version: 1.0.0
+  description: Проект контракта. Порядок проверок, повтор запросов и критерии приёмки описаны в spec.md.
+paths:
+  /api/v1/adventurers:
+    get:
+      operationId: listAdventurers
+      summary: Получить героев с текущими балансами
+      x-bpide-process: PRC-ADVENTURERS
+      responses:
+        '200':
+          description: Все герои. Пустой список допустим.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Adventurer'
+              example:
+                - id: hero-1
+                  name: Бран
+                  character_class: fighter
+                  gold_pieces: 25
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/menu:
+    get:
+      operationId: getMenu
+      summary: Получить все товары с положительным остатком
+      x-bpide-process: PRC-MENU
+      responses:
+        '200':
+          description: Меню для всех классов героев. Пустой склад возвращает пустой массив.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MenuItem'
+              example:
+                - id: potion-1
+                  name: Зелье лечения
+                  category: potion
+                  price_gp: 7
+                  stock: 5
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/orders:
+    post:
+      operationId: purchaseItem
+      summary: Оплатить одну позицию и получить чек
+      x-bpide-process: PRC-ORDER
+      description: Для новой покупки сервер проверяет остаток, затем класс, рассчитывает цену со скидкой от трёх единиц и проверяет баланс. Точный повтор возвращает сохранённый результат.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              idempotency_key: sale-001
+              adventurer_id: hero-1
+              item_id: potion-1
+              quantity: 3
+      responses:
+        '200':
+          description: Чек после атомарной оплаты или его сохранённая копия.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+              example: {status: paid, total_gp: 19}
+        '400':
+          description: Неверный запрос или недостаточно золота после расчёта цены.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [invalid_request, not_enough_gold]}
+              example: {code: not_enough_gold}
+        '403':
+          description: Свиток доступен только волшебнику.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, const: cannot_read_magic}
+              example: {code: cannot_read_magic}
+        '404':
+          description: Неизвестный герой или товар.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [adventurer_not_found, item_not_found]}
+              example: {code: item_not_found}
+        '409':
+          description: Недостаточный остаток или ключ занят другим запросом.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, enum: [out_of_stock, idempotency_conflict]}
+              example: {code: out_of_stock}
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/adventurers/{id}/loot:
+    post:
+      operationId: creditLoot
+      summary: Зачислить золото за лут
+      x-bpide-process: PRC-LOOT
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Идентификатор героя из списка.
+          schema:
+            $ref: '#/components/schemas/Id'
+          example: hero-1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LootRequest'
+            example:
+              idempotency_key: loot-001
+              gold_earned: 8
+      responses:
+        '200':
+          description: Баланс сразу после начисления. Точный повтор возвращает исходный снимок.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LootResult'
+              example: {adventurer_id: hero-1, gold_pieces: 33}
+        '400':
+          description: Неверный запрос.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, const: invalid_request}
+              example: {code: invalid_request}
+        '404':
+          description: Неизвестный герой.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, const: adventurer_not_found}
+              example: {code: adventurer_not_found}
+        '409':
+          description: Ключ занят другим запросом.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string, const: idempotency_conflict}
+              example: {code: idempotency_conflict}
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      description: Непустой строковый идентификатор.
+    IdempotencyKey:
+      type: string
+      minLength: 1
+      description: Уникальный ключ новой операции для обоих POST. При сетевом повторе сохранить ключ, путь и данные.
+    Adventurer:
+      type: object
+      required: [id, name, character_class, gold_pieces]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name: {type: string}
+        character_class: {type: string, enum: [fighter, wizard, rogue]}
+        gold_pieces: {type: integer, minimum: 0}
+    MenuItem:
+      type: object
+      required: [id, name, category, price_gp, stock]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name: {type: string}
+        category: {type: string, enum: [potion, scroll, gear]}
+        price_gp: {type: integer, minimum: 0}
+        stock: {type: integer, minimum: 1}
+    OrderRequest:
+      type: object
+      additionalProperties: false
+      required: [idempotency_key, adventurer_id, item_id, quantity]
+      properties:
+        idempotency_key:
+          $ref: '#/components/schemas/IdempotencyKey'
+        adventurer_id:
+          $ref: '#/components/schemas/Id'
+        item_id:
+          $ref: '#/components/schemas/Id'
+        quantity: {type: integer, minimum: 1}
+    Receipt:
+      type: object
+      required: [status, total_gp]
+      properties:
+        status: {type: string, const: paid}
+        total_gp:
+          type: integer
+          minimum: 0
+          description: Сумма за всю позицию в gp после скидки и округления вверх.
+    LootRequest:
+      type: object
+      additionalProperties: false
+      required: [idempotency_key, gold_earned]
+      properties:
+        idempotency_key:
+          $ref: '#/components/schemas/IdempotencyKey'
+        gold_earned: {type: integer, minimum: 1}
+    LootResult:
+      type: object
+      required: [adventurer_id, gold_pieces]
+      properties:
+        adventurer_id:
+          $ref: '#/components/schemas/Id'
+        gold_pieces: {type: integer, minimum: 0}
+  responses:
+    InternalError:
+      description: Внутренний сбой. Для повтора POST использовать исходный ключ и данные.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code]
+            properties:
+              code: {type: string, const: internal_error}
+          example: {code: internal_error}

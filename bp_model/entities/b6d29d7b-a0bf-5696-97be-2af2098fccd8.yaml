@@ -1,0 +1,31 @@
+id: b6d29d7b-a0bf-5696-97be-2af2098fccd8
+kind: entity
+code: ENT-RECEIPT
+name: Чек покупки
+description: Подтверждение оплаченной покупки. Имена полей HTTP-ответа предстоит определить.
+status: draft
+entity_type: document
+attributes:
+  - name: status
+    type: string
+    required: true
+    description: Статус оплаченной покупки paid.
+  - name: total_gp
+    type: integer
+    required: true
+    description: Итоговая стоимость покупки в gp.
+invariants:
+  - id: paid-status
+    name: Чек подтверждает оплату
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: b6d29d7b-a0bf-5696-97be-2af2098fccd8
+        path: status
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: paid

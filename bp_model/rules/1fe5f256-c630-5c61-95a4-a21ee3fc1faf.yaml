@@ -1,0 +1,17 @@
+id: 1fe5f256-c630-5c61-95a4-a21ee3fc1faf
+kind: rule
+code: RUL-RETRY
+name: Повтор с прежним намерением
+description: Интерфейс сохраняет снимок запроса при сетевой неопределённости.
+status: draft
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: Каждая новая операция получает новый ключ. При потере ответа можно повторить прежний ключ с прежними данными.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

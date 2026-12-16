@@ -1,0 +1,65 @@
+id: 95586aec-2e05-5937-93fe-22e295b7dd12
+kind: layout
+code: LAY-MENU
+name: Раскладка · Загрузить и показать меню
+description: Раскладка узлов для первого открытия процесса.
+status: draft
+target_ref:
+  kind: process
+  id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+nodes:
+  - node_id: start
+    x: 290
+    "y": 0
+    width: 225
+    height: 68
+  - node_id: loading
+    x: 290
+    "y": 140
+    width: 225
+    height: 68
+  - node_id: read
+    x: 290
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: loaded
+    x: 290
+    "y": 420
+    width: 225
+    height: 68
+  - node_id: read-error
+    x: 0
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: has-items
+    x: 290
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: end-error
+    x: 0
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: show
+    x: 290
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: empty
+    x: 580
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: end
+    x: 290
+    "y": 840
+    width: 225
+    height: 68
+  - node_id: end-empty
+    x: 580
+    "y": 840
+    width: 225
+    height: 68

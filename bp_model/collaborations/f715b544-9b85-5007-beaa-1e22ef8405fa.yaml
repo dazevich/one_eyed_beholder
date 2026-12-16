@@ -1,0 +1,58 @@
+id: f715b544-9b85-5007-beaa-1e22ef8405fa
+kind: collaboration
+code: COL-ORDER
+name: Обмен при покупке
+description: Запросы и результаты между рабочим местом и API.
+status: draft
+pools:
+  - id: web
+    name: Веб-касса
+    actor_ref:
+      kind: actor
+      id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - id: api
+    name: API таверны
+    actor_ref:
+      kind: actor
+      id: e360b350-8e71-5d77-b905-4bb2501f8116
+    process_ref:
+      kind: process
+      id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+message_edges:
+  - id: request
+    source_pool_id: web
+    target_pool_id: api
+    target_node_id: valid
+    payload_ref:
+      kind: entity
+      id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+    label: Запрос или его точный сетевой повтор
+    correlation:
+      - idempotency_key
+  - id: result
+    source_pool_id: api
+    target_pool_id: web
+    source_node_id: replay
+    label: Сохранённый ответ на точный повтор
+    correlation:
+      - idempotency_key
+  - id: paid-receipt
+    source_pool_id: api
+    target_pool_id: web
+    source_node_id: paid
+    payload_ref:
+      kind: entity
+      id: b6d29d7b-a0bf-5696-97be-2af2098fccd8
+    label: Чек оплаченной покупки
+    correlation:
+      - idempotency_key
+  - id: business-error
+    source_pool_id: api
+    target_pool_id: web
+    source_node_id: reject
+    payload_ref:
+      kind: entity
+      id: d7b2e9fc-fd3c-5fa6-9cce-4d585d228f57
+    label: Причина отказа
+    correlation:
+      - idempotency_key

@@ -1,0 +1,23 @@
+id: 7354c7b8-ee32-5a54-b408-46d0b77d007e
+kind: rule
+code: RUL-QUANTITY
+name: Целое количество от 1
+description: Покупка содержит количество в единицах товара.
+status: draft
+rule_type: constraint
+condition:
+  type: comparison
+  comparison_op: gte
+  left:
+    type: attr_ref
+    entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+    path: quantity
+    check: value
+  right:
+    type: literal
+    value_type: number
+    number_value: 1
+outcome: Количество должно быть целым и не меньше 1.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

@@ -1,0 +1,590 @@
+id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+kind: process
+code: PRC-ORDER
+name: Продать товар герою
+description: Покупка одной позиции через POST /api/v1/orders.
+status: draft
+rule_bindings:
+  atomic-order:
+    kind: rule
+    id: c9f9cc8e-c756-5396-9e93-ea512bab5b2e
+  base-price:
+    kind: rule
+    id: 5152e698-8091-546d-a81b-e6347083742c
+  bulk:
+    kind: rule
+    id: ba1b61e1-e24e-5a83-9c72-202004710563
+  concurrent:
+    kind: rule
+    id: bed42e1a-0b58-5f7a-b37b-d8a37ca5a9b8
+  delivery:
+    kind: rule
+    id: 0282adec-7d2b-53b7-bb97-7cd1f0145dc0
+  funds:
+    kind: rule
+    id: b600317c-4010-545d-8322-bd13cc3f0a79
+  key-policy:
+    kind: rule
+    id: ea0206cb-6a8d-5729-a239-43825ad1c24c
+  pending:
+    kind: rule
+    id: b93b5e6d-eed5-5c37-b244-9952e187e928
+  quantity:
+    kind: rule
+    id: 7354c7b8-ee32-5a54-b408-46d0b77d007e
+  replay:
+    kind: rule
+    id: 21ba0482-763a-5a7a-8fd3-5d639317815d
+  retry:
+    kind: rule
+    id: 1fe5f256-c630-5c61-95a4-a21ee3fc1faf
+  scroll:
+    kind: rule
+    id: 5dabed7f-85d4-5e4c-8507-30de415beb80
+  stock:
+    kind: rule
+    id: f9256450-e1c3-5f8c-813f-910ad8372139
+  ui-refresh:
+    kind: rule
+    id: 5a1216ec-1aa5-5647-8dd4-fbc553cba25c
+goal: Выдать чек и обновить данные кассы или показать причину отказа.
+scope: Рабочее место и API таверны «У Одноглазого Бехолдера»
+inputs:
+  - Выбранный герой
+  - Выбранный товар
+  - Количество
+  - Ключ подтверждённой операции
+outputs:
+  - Чек paid либо ошибка
+  - Обновлённое представление при полученном ответе
+nodes:
+  - id: start
+    kind: start
+    name: Трактирщик обслуживает покупателя
+  - id: prepare
+    kind: action
+    name: Подготовить покупку
+    ref:
+      kind: action
+      id: 7e334151-52ee-5aef-860f-3a16d27ca5a5
+  - id: send
+    kind: action
+    name: Отправить операцию
+    ref:
+      kind: action
+      id: 1682acd4-520b-533f-9ebe-49ce2da41d7c
+  - id: received
+    kind: decision
+    name: Запрос дошёл до API?
+  - id: valid
+    kind: decision
+    name: Запрос валиден?
+    description: Проверка структуры и границ входных значений до любых изменений.
+  - id: invalid
+    kind: action
+    name: Отклонить некорректный запрос
+    ref:
+      kind: action
+      id: d78db590-ac01-5f5f-82c1-ffd98056e56c
+  - id: key
+    kind: action
+    name: Проверить и занять ключ
+    ref:
+      kind: action
+      id: a8d8747a-a34f-515a-8eb3-2888eda8b001
+  - id: key-state
+    kind: decision
+    name: Результат по ключу операции
+    decision_ref:
+      kind: decision
+      id: d295cf84-0fd6-5f2f-bbab-9c4cb03446b7
+  - id: replay
+    kind: action
+    name: Вернуть сохранённый результат
+    ref:
+      kind: action
+      id: 116b6ba8-d58e-5fb9-9059-5389cc5cab87
+  - id: conflict
+    kind: action
+    name: Отклонить конфликт ключа
+    ref:
+      kind: action
+      id: 9dddb5e8-1771-5bf6-ba08-f3d9926934e3
+  - id: snapshot
+    kind: action
+    name: Получить согласованное состояние
+    ref:
+      kind: action
+      id: 47e7b1b0-cd92-59f8-ab0e-d5ee828f5030
+  - id: stock
+    kind: decision
+    name: Хватает товара?
+    description: Первая бизнес-проверка после обращения к актуальному состоянию.
+  - id: scroll
+    kind: decision
+    name: Герой может купить товар?
+  - id: price
+    kind: action
+    name: Рассчитать итог
+    ref:
+      kind: action
+      id: 044140c4-9685-5d82-b263-6ea039bd66f6
+  - id: gold
+    kind: decision
+    name: Хватает золота?
+  - id: reject
+    kind: action
+    name: Зафиксировать отказ покупки
+    ref:
+      kind: action
+      id: 3931e57e-d4ba-5d85-be2d-437ad8293547
+  - id: pay
+    kind: action
+    name: Зафиксировать покупку
+    ref:
+      kind: action
+      id: 2a427223-8572-5b21-a94d-b807ba7f5abe
+  - id: paid
+    kind: event
+    name: Покупка оплачена
+    ref:
+      kind: event
+      id: be624f93-fe2e-53f4-9291-02f5c87781eb
+  - id: delivery
+    kind: decision
+    name: Ответ получен?
+    description: Ответ может отсутствовать при недоставленном запросе или при потере уже сформированного ответа.
+  - id: retry
+    kind: action
+    name: Предложить сетевой повтор
+    ref:
+      kind: action
+      id: 8b0f81a1-388b-5cdc-8792-b6a9d0dcc40e
+  - id: response
+    kind: decision
+    name: Каков результат?
+  - id: error
+    kind: action
+    name: Показать понятную ошибку
+    ref:
+      kind: action
+      id: 553d630f-ff43-533e-9a76-cc75c433eb18
+  - id: end-error
+    kind: end
+    name: Ошибка показана
+  - id: balance
+    kind: subprocess
+    name: Загрузить героев и показать баланс
+    ref:
+      kind: process
+      id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+  - id: end-success
+    kind: end
+    name: Покупка отображена
+  - id: receipt
+    kind: action
+    name: Показать чек
+    ref:
+      kind: action
+      id: c21d7c6e-eb0d-5607-aed4-feb8033e3f5e
+  - id: menu-paid
+    kind: subprocess
+    name: Загрузить и показать меню
+    ref:
+      kind: process
+      id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+  - id: error-type
+    kind: decision
+    name: Ошибка наличия?
+  - id: menu-error
+    kind: subprocess
+    name: Загрузить и показать меню
+    ref:
+      kind: process
+      id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+edges:
+  - id: e-start-prepare
+    source: start
+    target: prepare
+    flow_type: normal
+  - id: e-prepare-send
+    source: prepare
+    target: send
+    flow_type: normal
+  - id: e-send-received
+    source: send
+    target: received
+    flow_type: normal
+  - id: e-received-valid
+    source: received
+    target: valid
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: request_received
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-received-retry
+    source: received
+    target: retry
+    flow_type: conditional
+    default: true
+    label: Запрос не доставлен
+  - id: e-valid-key
+    source: valid
+    target: key
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: request_valid
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-valid-invalid
+    source: valid
+    target: invalid
+    flow_type: conditional
+    default: true
+    label: Нет
+  - id: e-invalid-delivery
+    source: invalid
+    target: delivery
+    flow_type: normal
+  - id: e-key-key-state
+    source: key
+    target: key-state
+    flow_type: normal
+  - id: e-key-state-snapshot
+    source: key-state
+    target: snapshot
+    flow_type: conditional
+    label: Новый ключ
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: key_result
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: execute
+  - id: e-key-state-replay
+    source: key-state
+    target: replay
+    flow_type: conditional
+    label: Точный повтор
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: key_result
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: replay
+  - id: e-key-state-conflict
+    source: key-state
+    target: conflict
+    flow_type: conditional
+    label: Конфликт
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: key_result
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: conflict
+  - id: e-replay-delivery
+    source: replay
+    target: delivery
+    flow_type: normal
+  - id: e-conflict-delivery
+    source: conflict
+    target: delivery
+    flow_type: normal
+  - id: e-snapshot-stock
+    source: snapshot
+    target: stock
+    flow_type: normal
+  - id: e-stock-reject
+    source: stock
+    target: reject
+    flow_type: conditional
+    label: 409 out_of_stock
+    rule_ref:
+      kind: rule
+      id: f9256450-e1c3-5f8c-813f-910ad8372139
+    condition:
+      type: comparison
+      comparison_op: lt
+      left:
+        type: attr_ref
+        entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+        path: stock
+        check: value
+      right:
+        type: attr_ref
+        entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+        path: quantity
+        check: value
+  - id: e-stock-scroll
+    source: stock
+    target: scroll
+    flow_type: conditional
+    default: true
+    label: В наличии
+  - id: e-scroll-reject
+    source: scroll
+    target: reject
+    flow_type: conditional
+    label: 403 cannot_read_magic
+    rule_ref:
+      kind: rule
+      id: 5dabed7f-85d4-5e4c-8507-30de415beb80
+    condition:
+      type: logical
+      logical_op: and
+      operands:
+        - type: comparison
+          comparison_op: eq
+          left:
+            type: attr_ref
+            entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+            path: category
+            check: value
+          right:
+            type: literal
+            value_type: string
+            string_value: scroll
+        - type: comparison
+          comparison_op: ne
+          left:
+            type: attr_ref
+            entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+            path: character_class
+            check: value
+          right:
+            type: literal
+            value_type: string
+            string_value: wizard
+  - id: e-scroll-price
+    source: scroll
+    target: price
+    flow_type: conditional
+    default: true
+    label: Разрешено
+  - id: e-price-gold
+    source: price
+    target: gold
+    flow_type: normal
+  - id: e-gold-reject
+    source: gold
+    target: reject
+    flow_type: conditional
+    label: 400 not_enough_gold
+    rule_ref:
+      kind: rule
+      id: b600317c-4010-545d-8322-bd13cc3f0a79
+    condition:
+      type: comparison
+      comparison_op: lt
+      left:
+        type: attr_ref
+        entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+        path: gold_pieces
+        check: value
+      right:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: total_gp
+        check: value
+  - id: e-gold-pay
+    source: gold
+    target: pay
+    flow_type: conditional
+    default: true
+    label: Достаточно
+  - id: e-reject-delivery
+    source: reject
+    target: delivery
+    flow_type: normal
+  - id: e-pay-paid
+    source: pay
+    target: paid
+    flow_type: normal
+  - id: e-paid-delivery
+    source: paid
+    target: delivery
+    flow_type: normal
+  - id: e-delivery-response
+    source: delivery
+    target: response
+    flow_type: conditional
+    label: Ответ получен
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: response_received
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-delivery-retry
+    source: delivery
+    target: retry
+    flow_type: conditional
+    default: true
+    label: Потеря ответа
+  - id: e-retry-send
+    source: retry
+    target: send
+    flow_type: normal
+  - id: e-response-receipt
+    source: response
+    target: receipt
+    flow_type: conditional
+    label: Успех
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: response_status
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: paid
+  - id: e-response-error
+    source: response
+    target: error
+    flow_type: conditional
+    default: true
+    label: Ошибка
+  - id: e-receipt-balance
+    source: receipt
+    target: balance
+    flow_type: normal
+  - id: e-balance-menu-paid
+    source: balance
+    target: menu-paid
+    flow_type: normal
+  - id: e-menu-paid-end-success
+    source: menu-paid
+    target: end-success
+    flow_type: normal
+  - id: e-error-error-type
+    source: error
+    target: error-type
+    flow_type: normal
+  - id: e-error-type-menu-error
+    source: error-type
+    target: menu-error
+    flow_type: conditional
+    label: out_of_stock
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: error_code
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: out_of_stock
+  - id: e-error-type-end-error
+    source: error-type
+    target: end-error
+    flow_type: conditional
+    default: true
+    label: Другая ошибка
+  - id: e-menu-error-end-error
+    source: menu-error
+    target: end-error
+    flow_type: normal
+constraints:
+  - id: rul-quantity
+    name: Целое количество от 1
+    description: Количество должно быть целым и не меньше 1.
+    condition:
+      type: comparison
+      comparison_op: gte
+      left:
+        type: attr_ref
+        entity_id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+        path: quantity
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 1
+  - id: rul-atomic-order
+    name: Атомарная оплата и выдача
+    description: Одним атомарным изменением уменьшить баланс на итоговую сумму, уменьшить остаток на количество и сохранить результат с paid.
+  - id: rul-concurrent
+    name: Баланс и остаток при конкуренции
+    description: Параллельные покупки, включая покупки разных товаров одним героем, не могут привести к отрицательному балансу или остатку. Сдача лута сохраняет каждое отдельное начисление.
+  - id: rul-replay
+    name: Точный повтор возвращает сохранённый результат
+    description: При совпавшем запросе вернуть сохранённый статус и тело ответа без бизнес-проверок и повторных изменений. Одновременные точные повторы дают единственный эффект.
+  - id: rul-pending
+    name: Блокировка повторной отправки
+    description: Показать загрузку и заблокировать повторную отправку формы до завершения запроса.
+related_refs:
+  - kind: entity
+    id: c104910a-b1a7-505f-baa7-4cae0e1f1b54
+  - kind: entity
+    id: b6d29d7b-a0bf-5696-97be-2af2098fccd8
+  - kind: entity
+    id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+  - kind: entity
+    id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+  - kind: entity
+    id: 413dea78-3ca4-5d66-9ecc-9c474ca12a40
+  - kind: entity
+    id: d7b2e9fc-fd3c-5fa6-9cce-4d585d228f57
+  - kind: decision
+    id: 70e5e623-3440-5719-af96-b566809e0922
+  - kind: decision
+    id: 7452577c-35f1-5308-b0bd-d046ff57507a
+  - kind: actor
+    id: 781744b4-5aa8-5cd0-bf57-0c53e4923c01
+  - kind: actor
+    id: b95e9ffb-af15-52f0-b8a3-67fe15e2ba4f
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116

@@ -1,0 +1,27 @@
+{
+  "sidebar_size": 18.7,
+  "inspector_size": 20.7,
+  "show_sidebar": true,
+  "show_inspector": true,
+  "bottom_panel_open": false,
+  "open_tab_keys": [
+    "artifact:612ef773-5f9d-5ab5-9d94-af3d74c524a0",
+    "artifact:8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec",
+    "collection:catalog",
+    "collection:decisions",
+    "artifact:c07255a5-2ffb-5c57-a07a-f202ecc0bc6a",
+    "artifact:eadaf320-75dd-5d6f-8eb9-e40c667bc4a9",
+    "artifact:4d10096a-710a-53e8-8051-bf3415f0d7a1",
+    "artifact:7c613433-219b-5836-856e-dc7dd9f74b76",
+    "artifact:2b8c5950-6837-531f-ab3a-e0abfe1f6094",
+    "artifact:781744b4-5aa8-5cd0-bf57-0c53e4923c01",
+    "artifact:b95e9ffb-af15-52f0-b8a3-67fe15e2ba4f",
+    "artifact:e360b350-8e71-5d77-b905-4bb2501f8116",
+    "collection:scenarios",
+    "artifact:07dffcfd-bf59-5999-96cf-a6984a28d397",
+    "artifact:f9d6e731-017c-5d1f-9bf8-d0bc20841876",
+    "artifact:05fff0f3-47d7-58df-9087-538eba29ea39",
+    "artifact:4b56290f-b006-5461-ba65-3af2d72b1e6a"
+  ],
+  "active_tab_key": "collection:decisions"
+}

@@ -1,0 +1,24 @@
+id: b600317c-4010-545d-8322-bd13cc3f0a79
+kind: rule
+code: RUL-FUNDS
+name: Достаточность золота
+description: Кошелёк проверяется после вычисления окончательной стоимости.
+status: draft
+rule_type: constraint
+condition:
+  type: comparison
+  comparison_op: lt
+  left:
+    type: attr_ref
+    entity_id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+    path: gold_pieces
+    check: value
+  right:
+    type: attr_ref
+    entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+    path: total_gp
+    check: value
+outcome: Вернуть 400 not_enough_gold. Баланс и склад остаются прежними.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

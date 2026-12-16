@@ -1,0 +1,20 @@
+id: 085e87e1-52eb-52f4-a83b-bc25f0a773d4
+kind: scenario
+code: SCN-ORDER-FUNDS
+name: Золота меньше итоговой цены
+description: Кошелёк оценивается по цене после округления.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У героя 18 gp, на складе пять зелий по 7 gp.
+  - keyword: When
+    text: Касса отправляет заказ на три зелья.
+  - keyword: Then
+    text: API возвращает 400 not_enough_gold, баланс равен 18 gp и остаток равен пяти.
+expected:
+  - API возвращает 400 not_enough_gold, баланс равен 18 gp и остаток равен пяти.

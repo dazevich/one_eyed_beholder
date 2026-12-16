@@ -1,0 +1,15 @@
+id: c9f9cc8e-c756-5396-9e93-ea512bab5b2e
+kind: rule
+code: RUL-ATOMIC-ORDER
+name: Атомарная оплата и выдача
+description: Согласованность покупки и сохранённого результата.
+status: draft
+rule_type: obligation
+condition:
+  type: literal
+  value_type: bool
+  bool_value: true
+outcome: Одним атомарным изменением уменьшить баланс на итоговую сумму, уменьшить остаток на количество и сохранить результат с paid.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0

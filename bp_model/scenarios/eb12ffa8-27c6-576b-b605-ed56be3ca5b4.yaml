@@ -1,0 +1,18 @@
+id: eb12ffa8-27c6-576b-b605-ed56be3ca5b4
+kind: scenario
+code: SCN-MENU-EMPTY
+name: Все позиции распроданы
+description: Пустой результат чтения получает отдельное состояние интерфейса.
+status: draft
+scope_refs:
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+steps:
+  - keyword: Given
+    text: По всем товарам остаток равен нулю.
+  - keyword: When
+    text: Трактирщик открывает меню.
+  - keyword: Then
+    text: API возвращает пустой список, интерфейс сообщает, что склад пуст.
+expected:
+  - API возвращает пустой список, интерфейс сообщает, что склад пуст.

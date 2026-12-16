@@ -1,0 +1,23 @@
+id: 4fa9cc61-c12d-5a8d-99f1-46bb70940f4c
+kind: scenario
+code: SCN-KEY-CONFLICT
+name: Второй запрос меняет данные того же ключа
+description: Критерий основан на рабочем допущении модели.
+status: draft
+tags:
+  - backend
+  - допущение
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+steps:
+  - keyword: Given
+    text: Ключ уже использован для начисления 8 gp.
+  - keyword: When
+    text: Клиент посылает с этим же ключом начисление 9 gp.
+  - keyword: Then
+    text: API возвращает 409, сохраняет исходный результат и не изменяет баланс.
+expected:
+  - API возвращает 409, сохраняет исходный результат и не изменяет баланс.

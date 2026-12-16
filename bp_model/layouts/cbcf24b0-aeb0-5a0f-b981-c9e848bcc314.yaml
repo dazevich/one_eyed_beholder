@@ -1,0 +1,50 @@
+id: cbcf24b0-aeb0-5a0f-b981-c9e848bcc314
+kind: layout
+code: LAY-ADVENTURERS
+name: Раскладка · Загрузить героев и показать баланс
+description: Раскладка узлов для первого открытия процесса.
+status: draft
+target_ref:
+  kind: process
+  id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+nodes:
+  - node_id: start
+    x: 290
+    "y": 0
+    width: 225
+    height: 68
+  - node_id: loading
+    x: 290
+    "y": 140
+    width: 225
+    height: 68
+  - node_id: read
+    x: 290
+    "y": 280
+    width: 225
+    height: 68
+  - node_id: loaded
+    x: 290
+    "y": 420
+    width: 225
+    height: 68
+  - node_id: read-error
+    x: 0
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: show
+    x: 290
+    "y": 560
+    width: 225
+    height: 68
+  - node_id: end-error
+    x: 0
+    "y": 700
+    width: 225
+    height: 68
+  - node_id: end
+    x: 290
+    "y": 700
+    width: 225
+    height: 68

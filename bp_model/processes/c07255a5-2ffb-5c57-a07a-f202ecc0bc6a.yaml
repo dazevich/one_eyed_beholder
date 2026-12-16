@@ -1,0 +1,168 @@
+id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+kind: process
+code: PRC-MENU
+name: Загрузить и показать меню
+description: Показывает доступный ассортимент при открытии страницы и после события, требующего сверки склада.
+status: draft
+rule_bindings:
+  delivery:
+    kind: rule
+    id: 0282adec-7d2b-53b7-bb97-7cd1f0145dc0
+  menu:
+    kind: rule
+    id: 8926e2a5-13a1-5e74-8563-647ea0347572
+goal: Показано актуальное меню
+scope: Рабочее место и API таверны «У Одноглазого Бехолдера»
+inputs:
+  - Нужно актуальное меню
+outputs:
+  - Меню с ценами и остатками или сообщение о пустом складе
+nodes:
+  - id: start
+    kind: start
+    name: Нужно актуальное меню
+  - id: loading
+    kind: action
+    name: Показать загрузку списка
+    ref:
+      kind: action
+      id: d63d1467-011a-541e-bbde-4bbec25e4720
+  - id: read
+    kind: action
+    name: Получить доступные товары
+    ref:
+      kind: action
+      id: 81c86f48-8773-5561-9b0a-c69705996d1c
+  - id: loaded
+    kind: decision
+    name: Данные получены?
+  - id: show
+    kind: action
+    name: Показать меню
+    ref:
+      kind: action
+      id: 31b278e1-bd0f-5731-9696-710f21968c03
+  - id: read-error
+    kind: action
+    name: Показать сбой загрузки
+    ref:
+      kind: action
+      id: 278e2f66-7ae1-50a1-896e-4e3229466cf8
+  - id: end-error
+    kind: end
+    name: Загрузка завершилась ошибкой
+  - id: end
+    kind: end
+    name: Показано актуальное меню
+  - id: has-items
+    kind: decision
+    name: Есть доступные товары?
+  - id: empty
+    kind: action
+    name: Показать пустой склад
+    ref:
+      kind: action
+      id: 9e3ed7c7-5e35-5bc7-86b9-aa1cade27cad
+  - id: end-empty
+    kind: end
+    name: Пустой склад показан
+edges:
+  - id: e-start-loading
+    source: start
+    target: loading
+    flow_type: normal
+  - id: e-loading-read
+    source: loading
+    target: read
+    flow_type: normal
+  - id: e-read-loaded
+    source: read
+    target: loaded
+    flow_type: normal
+  - id: e-loaded-read-error
+    source: loaded
+    target: read-error
+    flow_type: conditional
+    default: true
+    label: Сбой
+  - id: e-read-error-end-error
+    source: read-error
+    target: end-error
+    flow_type: normal
+  - id: e-show-end
+    source: show
+    target: end
+    flow_type: normal
+  - id: e-loaded-has-items
+    source: loaded
+    target: has-items
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: list_loaded
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-has-items-show
+    source: has-items
+    target: show
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: list_has_items
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-has-items-empty
+    source: has-items
+    target: empty
+    flow_type: conditional
+    default: true
+    label: Нет
+  - id: e-empty-end-empty
+    source: empty
+    target: end-empty
+    flow_type: normal
+constraints:
+  - id: rul-menu
+    name: Меню содержит только доступные товары
+    description: Вернуть товар в меню при положительном остатке.
+    condition:
+      type: comparison
+      comparison_op: gt
+      left:
+        type: attr_ref
+        entity_id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+        path: stock
+        check: value
+      right:
+        type: literal
+        value_type: number
+        number_value: 0
+related_refs:
+  - kind: entity
+    id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c
+  - kind: rule
+    id: 8926e2a5-13a1-5e74-8563-647ea0347572
+  - kind: actor
+    id: 781744b4-5aa8-5cd0-bf57-0c53e4923c01
+  - kind: actor
+    id: b95e9ffb-af15-52f0-b8a3-67fe15e2ba4f
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116

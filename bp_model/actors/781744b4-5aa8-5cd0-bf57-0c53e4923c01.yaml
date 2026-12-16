@@ -1,0 +1,7 @@
+id: 781744b4-5aa8-5cd0-bf57-0c53e4923c01
+kind: actor
+code: ACT-KEEPER
+name: Трактирщик
+description: Выбирает героя, оформляет продажу и регистрирует сдачу лута.
+status: draft
+actor_type: role

@@ -1,0 +1,28 @@
+id: 94c4b166-47a8-5be9-aadd-bcccf37760f1
+kind: scenario
+code: SCN-ORDER-DISCOUNT
+name: Покупка трёх зелий со скидкой
+description: Обязательный сквозной тест покупки.
+status: draft
+tags:
+  - backend
+  - frontend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+  - kind: process
+    id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+steps:
+  - keyword: Given
+    text: У героя 25 gp, на складе 5 зелий по 7 gp.
+  - keyword: When
+    text: Трактирщик выбирает три зелья и подтверждает покупку.
+  - keyword: Then
+    text: До подтверждения показано 19 gp, а после него получен чек paid на 19 gp.
+  - keyword: And
+    text: Без перезагрузки страницы баланс становится 6 gp, остаток становится 2.
+expected:
+  - До подтверждения показано 19 gp, а после него получен чек paid на 19 gp.
+  - Без перезагрузки страницы баланс становится 6 gp, остаток становится 2.

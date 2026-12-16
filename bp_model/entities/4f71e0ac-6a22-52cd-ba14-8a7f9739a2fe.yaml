@@ -1,0 +1,48 @@
+id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+kind: entity
+code: ENT-PROCESS-CONTEXT
+name: Данные для развилок кассы
+description: Вычисляемые данные, которыми оперируют графы BPIDE. Поля относятся к текущему шагу и не задают контракт API или таблицу БД.
+status: draft
+entity_type: value_object
+attributes:
+  - name: request_received
+    type: boolean
+    required: true
+    description: Запрос дошёл до API.
+  - name: request_valid
+    type: boolean
+    required: true
+    description: Входные данные прошли первичную валидацию.
+  - name: key_result
+    type: string
+    required: true
+    description: 'Решение по ключу: execute, replay или conflict.'
+  - name: total_gp
+    type: integer
+    required: true
+    description: Итоговая цена с учётом скидки и округления.
+  - name: response_received
+    type: boolean
+    required: true
+    description: Веб-касса получила HTTP-ответ.
+  - name: response_status
+    type: string
+    required: true
+    description: Статус чека из полученного ответа.
+  - name: loot_credited
+    type: boolean
+    required: true
+    description: Полученный ответ подтверждает пополнение.
+  - name: error_code
+    type: string
+    required: true
+    description: Код ошибки из полученного ответа.
+  - name: list_loaded
+    type: boolean
+    required: true
+    description: Список успешно загружен.
+  - name: list_has_items
+    type: boolean
+    required: true
+    description: В меню есть доступные товары.

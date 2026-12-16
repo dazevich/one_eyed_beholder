@@ -1,0 +1,20 @@
+id: 59641e83-2eb4-58f3-8a30-dcbbd123ff67
+kind: scenario
+code: SCN-ORDER-WIZARD-SCROLL
+name: Волшебник покупает свиток
+description: Положительная ветка классового ограничения.
+status: draft
+tags:
+  - backend
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+steps:
+  - keyword: Given
+    text: У волшебника 12 gp, на складе два свитка по 12 gp.
+  - keyword: When
+    text: Касса отправляет заказ на один свиток.
+  - keyword: Then
+    text: API возвращает чек paid на 12 gp, баланс равен нулю, остаток равен одному.
+expected:
+  - API возвращает чек paid на 12 gp, баланс равен нулю, остаток равен одному.

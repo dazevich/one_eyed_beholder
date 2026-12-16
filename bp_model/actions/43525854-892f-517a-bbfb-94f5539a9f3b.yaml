@@ -1,0 +1,16 @@
+id: 43525854-892f-517a-bbfb-94f5539a9f3b
+kind: action
+code: ACN-ENTER-LOOT
+name: Ввести сумму лута
+description: Трактирщик вводит положительное целое число золотых и подтверждает начисление.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 781744b4-5aa8-5cd0-bf57-0c53e4923c01
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Выбранный герой
+  - Заработанные gp
+outputs:
+  - Подтверждённые данные начисления

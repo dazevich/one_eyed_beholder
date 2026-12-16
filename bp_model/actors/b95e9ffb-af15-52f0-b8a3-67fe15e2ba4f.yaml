@@ -1,0 +1,7 @@
+id: b95e9ffb-af15-52f0-b8a3-67fe15e2ba4f
+kind: actor
+code: ACT-ADVENTURER
+name: Искатель приключений
+description: Владеет кошельком, покупает товары и сдаёт лут.
+status: draft
+actor_type: participant

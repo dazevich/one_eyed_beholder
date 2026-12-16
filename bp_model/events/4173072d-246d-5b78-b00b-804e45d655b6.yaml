@@ -1,0 +1,9 @@
+id: 4173072d-246d-5b78-b00b-804e45d655b6
+kind: event
+code: EVT-RESULT
+name: Результат операции зафиксирован
+description: Для принятого к обработке ключа сохранён воспроизводимый ответ.
+status: draft
+entity_refs:
+  - kind: entity
+    id: 413dea78-3ca4-5d66-9ecc-9c474ca12a40

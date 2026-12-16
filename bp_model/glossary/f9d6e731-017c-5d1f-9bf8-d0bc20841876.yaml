@@ -1,0 +1,15 @@
+id: f9d6e731-017c-5d1f-9bf8-d0bc20841876
+kind: glossary_term
+code: TERM-GP
+name: Золотая монета (gp)
+description: Целая единица цены и баланса.
+status: draft
+definition: Целая единица цены и баланса.
+aliases:
+  - gold piece
+  - gp
+related_refs:
+  - kind: entity
+    id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+  - kind: entity
+    id: 8cc4315d-6ce3-5fc5-a2dd-a8ebbe3f1d0c

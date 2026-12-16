@@ -1,0 +1,13 @@
+id: 9e3ed7c7-5e35-5bc7-86b9-aa1cade27cad
+kind: action
+code: ACN-EMPTY-MENU
+name: Показать пустой склад
+description: Сообщает трактирщику, что доступных товаров нет.
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Пустой список товаров
+outputs:
+  - Сообщение о пустом складе

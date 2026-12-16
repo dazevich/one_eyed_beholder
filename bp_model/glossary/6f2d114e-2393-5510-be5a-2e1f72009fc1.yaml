@@ -1,0 +1,14 @@
+id: 6f2d114e-2393-5510-be5a-2e1f72009fc1
+kind: glossary_term
+code: TERM-IDEMPOTENCY
+name: Ключ идемпотентности
+description: Идентификатор одного намерения купить товар или сдать лут.
+status: draft
+definition: Идентификатор одного намерения купить товар или сдать лут.
+aliases:
+  - idempotency_key
+related_refs:
+  - kind: entity
+    id: 413dea78-3ca4-5d66-9ecc-9c474ca12a40
+  - kind: rule
+    id: 21ba0482-763a-5a7a-8fd3-5d639317815d

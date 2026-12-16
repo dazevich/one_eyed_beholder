@@ -1,0 +1,14 @@
+id: 044140c4-9685-5d82-b263-6ea039bd66f6
+kind: action
+code: ACN-PRICE
+name: Рассчитать итог
+description: Целочисленный итог покупки. Для одной или двух единиц применяется полная цена, от трёх применяется 10% скидки с округлением вверх.
+status: draft
+actor_refs:
+  - kind: actor
+    id: e360b350-8e71-5d77-b905-4bb2501f8116
+inputs:
+  - price_gp
+  - quantity
+outputs:
+  - Итоговое число gp

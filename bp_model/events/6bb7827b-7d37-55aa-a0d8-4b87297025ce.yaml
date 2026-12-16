@@ -1,0 +1,16 @@
+id: 6bb7827b-7d37-55aa-a0d8-4b87297025ce
+kind: event
+code: EVT-CREDITED
+name: Лут зачислен
+description: Баланс героя увеличен и операция зафиксирована.
+status: draft
+entity_refs:
+  - kind: entity
+    id: 05fff0f3-47d7-58df-9087-538eba29ea39
+  - kind: entity
+    id: 4b56290f-b006-5461-ba65-3af2d72b1e6a
+payload:
+  - name: gold_earned
+    type: integer
+    required: true
+    description: Зачисленная сумма.

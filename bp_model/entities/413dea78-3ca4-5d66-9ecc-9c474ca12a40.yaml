@@ -1,0 +1,31 @@
+id: 413dea78-3ca4-5d66-9ecc-9c474ca12a40
+kind: entity
+code: ENT-IDEMPOTENCY
+name: Запись идемпотентности
+description: Логическая запись результата операции. Описание данных не задаёт схему хранения.
+status: draft
+entity_type: business_object
+attributes:
+  - name: idempotency_key
+    type: string
+    required: true
+    description: Идентификатор намерения. Сохраняется при точном сетевом повторе.
+  - name: operation
+    type: string
+    required: true
+    description: Покупка или сдача лута.
+  - name: request_data
+    type: object
+    required: true
+    description: Данные запроса, включая целевого героя.
+  - name: response_status
+    type: integer
+    required: true
+    description: Сохранённый HTTP-статус результата.
+  - name: response_body
+    type: object
+    required: true
+    description: Сохранённое тело результата для возврата при точном повторе.
+state_machine_ref:
+  kind: state_machine
+  id: 7c613433-219b-5836-856e-dc7dd9f74b76
