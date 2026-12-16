@@ -24,7 +24,7 @@ header, .identity {
   flex-wrap: wrap;
 }
 header strong { margin-right: auto; font-size: clamp(18px, 2vw, 30px); }
-button { font: inherit; cursor: pointer; min-height: 44px; touch-action: manipulation; }
+button { font: inherit; cursor: var(--button-cursor, pointer); min-height: 44px; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid #783107; outline-offset: 2px; }
 header button:focus-visible { outline-color: #ffdd90; }
 main { width: min(660px, 100%); margin-top: 3vh; text-align: center; }
@@ -159,5 +159,35 @@ html:has(.notice[open]) { overflow: hidden; }
   .shop[data-returning=true] .catalog, .checkout[data-paid=true] {
     animation-name: appear;
     animation-duration: 150ms;
+  }
+}
+
+@media (any-pointer: fine) {
+  body {
+    --game-cursor: url('./assets/cursors/fighter.png') 5 5, default;
+    --button-cursor: url('./assets/cursors/fighter-hover.png') 5 5, pointer;
+    --pressed-cursor: url('./assets/cursors/fighter-pressed.png') 5 5, pointer;
+    cursor: var(--game-cursor);
+  }
+  body:has(.counter[data-class="wizard"]), .hero[data-class="wizard"] {
+    --game-cursor: url('./assets/cursors/wizard.png') 5 5, default;
+    --button-cursor: url('./assets/cursors/wizard-hover.png') 5 5, pointer;
+    --pressed-cursor: url('./assets/cursors/wizard-pressed.png') 5 5, pointer;
+  }
+  body:has(.counter[data-class="rogue"]), .hero[data-class="rogue"] {
+    --game-cursor: url('./assets/cursors/rogue.png') 5 5, default;
+    --button-cursor: url('./assets/cursors/rogue-hover.png') 5 5, pointer;
+    --pressed-cursor: url('./assets/cursors/rogue-pressed.png') 5 5, pointer;
+  }
+  .hero[data-class="fighter"] {
+    --button-cursor: url('./assets/cursors/fighter-hover.png') 5 5, pointer;
+    --pressed-cursor: url('./assets/cursors/fighter-pressed.png') 5 5, pointer;
+  }
+  button:enabled:active {
+    cursor: var(--pressed-cursor);
+  }
+  input:is(:not([type]), [type="text"], [type="number"]):enabled:read-write,
+  textarea:enabled:read-write {
+    cursor: url('./assets/cursors/quill.png') 2 29, text;
   }
 }

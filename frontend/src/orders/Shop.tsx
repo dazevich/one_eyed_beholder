@@ -6,6 +6,7 @@ import { RestockToast } from './RestockToast'
 import { estimate, newOrder, purchase, type Buyer, type Item, type Order, type Result } from './order'
 import { useRestock } from './useRestock'
 import { Loot, credit, type Deposit } from '../loot/Loot'
+import { playResult } from '../sound'
 import './shop.css'
 
 type FailureNotice = {
@@ -126,6 +127,7 @@ export function Shop({ hero, items, refresh, updateBalance }: Props) {
       }
       const updated = (result.kind === 'paid' || result.refresh) ? await refresh() : true
       setStale(!updated)
+      playResult(result.kind)
       setOutcome(result.kind === 'paid' ? { order, result } : undefined)
       if (!updated) {
         const message = result.kind === 'paid' ? 'Покупка оплачена. Чек сохранён.' : result.message
@@ -178,6 +180,7 @@ export function Shop({ hero, items, refresh, updateBalance }: Props) {
           setCredited({ deposit, balance: result.balance })
         }
       } else {
+        playResult('rejected')
         setFailure({ title: 'Лут не принят', message: result.message })
         if (result.refresh && await refresh()) start()
       }

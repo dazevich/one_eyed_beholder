@@ -1,0 +1,11 @@
+Реплика «Не-а» (no.wav)
+
+Автор оригинала «Ru-не-а.ogg» — Myrkur, Викисклад.
+https://commons.wikimedia.org/wiki/File:Ru-не-а.ogg
+
+В игре использована версия, переведённая в моно WAV (24 кГц)
+с обрезкой тишины и выравниванием громкости слогов.
+
+Оригинал и обработанная реплика распространяются по лицензии
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/

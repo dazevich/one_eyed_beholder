@@ -62,7 +62,7 @@
   gap: 4px 12px;
 }
 .product[aria-pressed=true] .tavern-coins { color: #28450d; }
-button:disabled { cursor: default; }
+button:disabled { cursor: inherit; }
 button:disabled:not(.product) { filter: grayscale(.7); opacity: .65; }
 .checkout {
   position: relative;

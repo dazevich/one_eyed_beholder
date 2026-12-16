@@ -19,6 +19,19 @@ import { ErrorBoundary } from './ErrorBoundary'
 import { Notice } from './Notice'
 import type { Item } from './orders/order'
 import { beginAppLoad, endAppLoad, getRootContainer } from './overlay'
+import { enableSound, enterTavern } from './sound'
+
+function chooseSound() {
+  const choice = document.getElementById('sound-choice')!
+  return new Promise<void>(resolve => {
+    function choose(enabled: boolean) {
+      choice.remove()
+      resolve(enabled ? enableSound() : undefined)
+    }
+    document.getElementById('sound-on')!.onclick = () => choose(true)
+    document.getElementById('sound-off')!.onclick = () => choose(false)
+  })
+}
 
 class UnauthorizedError extends Error {}
 
@@ -52,7 +65,7 @@ async function fetchData(): Promise<Data> {
 async function load(initial = false) {
   if (!initial) flushSync(() => root.render(null))
   beginAppLoad()
-  const minimum = initial ? entranceDelay() : Promise.resolve()
+  const minimum = initial ? Promise.all([entranceDelay(), chooseSound()]) : Promise.resolve()
   const bg = decode(tavern).catch(() => {})
   let outcome: { ok: true, data: Data } | { ok: false, unauthorized: boolean }
   try {
@@ -72,6 +85,7 @@ async function load(initial = false) {
     flushSync(() => root.render(
       <ErrorBoundary><Menu initial={outcome.data} ready={false} fetchData={fetchData} /></ErrorBoundary>
     ))
+    enterTavern()
     await endAppLoad(initial)
     root.render(
       <ErrorBoundary><Menu initial={outcome.data} ready={true} fetchData={fetchData} /></ErrorBoundary>

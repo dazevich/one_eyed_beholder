@@ -36,7 +36,7 @@ function HeroPicker({ heroes, current, onPick, onCancel }: {
       <img src={eye} alt="" />Выберите героя
     </h1>
     <div className="roster">
-      {heroes.map(hero => <button key={hero.id} type="button" className="hero tavern-card"
+      {heroes.map(hero => <button key={hero.id} type="button" className="hero tavern-card" data-class={hero.character_class}
         aria-pressed={hero.id === current?.id} onClick={() => onPick(hero.id)}>
         <Portrait hero={hero} />
         <span><b>{hero.name}</b>{classes[hero.character_class] ?? hero.character_class}</span>
@@ -93,7 +93,7 @@ export function Menu({ initial, ready, fetchData }: {
     {picking && <HeroPicker heroes={heroes} current={hero}
       onPick={id => { select(id); setChanging(false) }}
       onCancel={() => setChanging(false)} />}
-    <div className="counter" hidden={picking}>
+    <div className="counter" data-class={hero?.character_class} hidden={picking}>
       <header className="tavern-header">
         <img width="56" src={eye} alt="" />
         <strong>У Одноглазого Бехолдера</strong>

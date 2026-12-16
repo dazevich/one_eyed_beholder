@@ -69,3 +69,37 @@ body { margin: 0; }
   .leaf { transition: opacity 150ms ease-out; }
   .opening .leaf { transform: none; opacity: 0; }
 }
+
+.entrance-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(440px, 95vw);
+  max-height: 100dvh;
+  overflow: auto;
+  padding: 18px 0;
+  box-sizing: border-box;
+}
+.entrance-center:has(#sound-choice) .seal {
+  z-index: 1;
+  width: clamp(68px, 12vmin, 104px);
+  margin-bottom: -32px;
+}
+.entrance-center:has(#sound-choice) .seal::after { animation: none; }
+#sound-choice {
+  display: grid;
+  gap: 10px;
+  padding: 52px clamp(28px, 7vw, 52px) 38px;
+  width: 100%;
+  text-align: center;
+}
+#sound-choice h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 5vw, 32px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+#sound-choice button { font-size: clamp(16px, 4vw, 19px); }
+#sound-choice .tavern-primary { font-weight: bold; }
+#sound-choice button:hover { filter: brightness(1.12); }
+#sound-choice button:active { transform: translateY(2px); }

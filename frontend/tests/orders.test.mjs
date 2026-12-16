@@ -6,7 +6,7 @@ let browser
 before(async () => { browser = await chromium.launch({ channel: 'chrome' }) })
 after(async () => browser?.close())
 
-async function open(t, width = 1280, gold = 25) {
+async function open(t, width = 1280, gold = 25, sound = false) {
   const mobile = width < 860
   const page = await browser.newPage({
     viewport: { width, height: mobile ? 812 : 900 }, isMobile: mobile, hasTouch: mobile
@@ -51,6 +51,16 @@ async function open(t, width = 1280, gold = 25) {
     }
     return route.fulfill({ path: 'dist' + (path === '/' ? '/index.html' : path) })
   })
+  if (sound) await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    const buffers = new Set()
+    window.played = []
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args)
+      buffers.add(this.buffer)
+      window.played.push({ loop: this.loop, distinct: buffers.size })
+    }
+  })
   await page.goto('http://tavern.test/')
   const button = name => page.getByRole('button', { name })
   const press = name => mobile ? button(name).tap() : button(name).click()
@@ -58,6 +68,8 @@ async function open(t, width = 1280, gold = 25) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + label + width + '.png' })
   }
+  await check('entrance')
+  await press(sound ? 'Включить звук' : 'Продолжить без звука')
   await press(/Безымянный/)
   return { page, state, button, press, check }
 }
@@ -224,6 +236,7 @@ test('Портрет из API и замена при отсутствии или
   assert.equal(await portrait.getAttribute('src'), state.heroes[1].portrait_url)
   state.heroes[1].portrait_url = '/missing.webp'
   await page.reload()
+  await page.getByRole('button', { name: 'Продолжить без звука' }).click()
   await press(/Элара/)
   await page.locator('.identity img[src="' + fallback + '"]').waitFor()
   await portrait.evaluate(img => img.decode())
@@ -241,6 +254,7 @@ test('Картинка товара из API и скрытие при отсут
   delete state.items[0].image_url
   state.items[1].image_url = '/missing.webp'
   await page.reload()
+  await page.getByRole('button', { name: 'Продолжить без звука' }).click()
   await press(/Безымянный/)
   assert.equal(await button(/Зелье лечения/).locator('img').count(), 0)
   await button(/Свиток огненного/).locator('img').waitFor({ state: 'detached' })
@@ -252,6 +266,7 @@ for (const width of [1280, 320]) {
     if (width === 320) {
       state.items = []
       await page.reload()
+      await page.getByRole('button', { name: 'Продолжить без звука' }).click()
       await press(/Безымянный/)
       await page.getByText('Склад пуст').waitFor()
     }
@@ -409,6 +424,7 @@ test('Пополнение склада: таймер, автообновлен�
     }
   }
   await page.reload()
+  await page.getByRole('button', { name: 'Продолжить без звука' }).click()
   await page.getByRole('button', { name: /Безымянный/ }).tap()
   const toast = page.getByRole('status', { name: 'Пополнение склада' })
   await toast.waitFor()
@@ -430,6 +446,7 @@ test('Длинное меню прокручивается независимо 
     enabled: true, interval_sec: 300, next_restock_at: new Date(Date.now() + 300000).toISOString()
   })
   await page.reload()
+  await page.getByRole('button', { name: 'Продолжить без звука' }).click()
   await press(/Безымянный/)
   const timer = page.getByRole('timer')
   await timer.waitFor()
@@ -462,6 +479,7 @@ test('Полный склад заменяет таймер без уведом�
   }
   const nextCycle = page.waitForResponse(response => response.url().endsWith('/restock') && polls >= 2)
   await page.reload()
+  await page.getByRole('button', { name: 'Продолжить без звука' }).click()
   await press(/Безымянный/)
   const full = page.getByText('Склад полон')
   await full.waitFor()
@@ -568,6 +586,30 @@ test('Фокус на первом герое после открытия две
     return route.fulfill({ path: 'dist' + (path === '/' ? '/index.html' : path) })
   })
   await page.goto('http://tavern.test/')
+  await page.getByRole('button', { name: 'Включить звук' }).click()
   await page.getByRole('button', { name: /Безымянный/ }).waitFor()
   await page.waitForFunction(() => document.activeElement?.classList.contains('hero'))
+})
+
+test('Звук включается по выбору, отказ и оплата звучат по-разному', async t => {
+  const { page, press, state } = await open(t, 390, 25, true)
+  await page.waitForFunction(() => window.played.some(clip => clip.loop))
+  const distinct = () => page.evaluate(() => window.played.at(-1).distinct)
+  assert.equal(await distinct(), 3) // Doors, ambience and hero selection
+  state.order = route => route.fulfill({ status: 400, json: { code: 'not_enough_gold' } })
+  await press(/Факел/)
+  await press('Подтвердить покупку')
+  await page.getByRole('dialog', { name: 'Покупка отклонена' }).waitFor()
+  assert.equal(await distinct(), 4)
+  await press('Закрыть')
+  state.order = route => route.fulfill({ json: { status: 'paid', total_gp: 7 } })
+  await press('Подтвердить покупку')
+  await page.getByText('Чек').waitFor()
+  assert.equal(await distinct(), 5)
+})
+
+test('Без звука аудиофайлы не загружаются', async t => {
+  const { page } = await open(t)
+  assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource')
+    .map(entry => entry.name).filter(url => /\.(wav|m4a)$/.test(url))), [])
 })
