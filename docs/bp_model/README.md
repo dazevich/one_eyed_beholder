@@ -1,6 +1,6 @@
 # Бизнес-модель таверны «У Одноглазого Бехолдера»
 
-Откройте каталог `bp_model` как workspace в Business Process IDE. Точка входа модели — [model.yaml](model.yaml). Артефакты имеют статус черновика. Критерии приёмки для всех 22 сценариев собраны в [SDD-спецификации](../specs/001-tavern/spec.md).
+Откройте каталог `docs/bp_model` как workspace в Business Process IDE. Точка входа модели — [model.yaml](model.yaml). Артефакты имеют статус черновика. Критерии приёмки для всех 22 сценариев собраны в [SDD-спецификации](../specs/001-tavern/spec.md).
 
 ## Процессы
 
@@ -31,7 +31,7 @@
 ## Проверка из корня репозитория
 
 ```sh
-bpctl validate --strict --workspace bp_model
-bpctl lint --workspace bp_model
-bpctl export --format gherkin --workspace bp_model
+bpctl validate --strict --workspace docs/bp_model
+bpctl lint --workspace docs/bp_model
+bpctl export --format gherkin --workspace docs/bp_model
 ```

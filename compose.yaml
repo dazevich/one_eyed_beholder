@@ -61,7 +61,7 @@ services:
     network_mode: none
 
   gateway:
-    build: ./dev/gateway
+    build: ./infra/gateway
     depends_on:
       backend:
         condition: service_healthy
@@ -74,9 +74,9 @@ services:
       - "${APP_PORT:-8080}:80"
     volumes:
       - mode:/run/tavern:ro
-      - ./dev/gateway/entrypoint.sh:/entrypoint.sh:ro
-      - ./dev/gateway/base.conf:/etc/nginx/templates-custom/base.conf:ro
-      - ./dev/gateway/auth.conf:/etc/nginx/templates-custom/auth.conf:ro
+      - ./infra/gateway/entrypoint.sh:/entrypoint.sh:ro
+      - ./infra/gateway/base.conf:/etc/nginx/templates-custom/base.conf:ro
+      - ./infra/gateway/auth.conf:/etc/nginx/templates-custom/auth.conf:ro
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     networks:
       - internal
@@ -92,8 +92,8 @@ services:
       AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:-dev-tavern-session-secret-change-me-32}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:-dev-tavern-storage-key-change-me-32chr}
     volumes:
-      - ./dev/auth/configuration.yml:/config/configuration.yml:ro
-      - ./dev/auth/users_database.yml:/config/users_database.yml:ro
+      - ./infra/auth/configuration.yml:/config/configuration.yml:ro
+      - ./infra/auth/users_database.yml:/config/users_database.yml:ro
     expose:
       - "9091"
     networks:
@@ -106,7 +106,7 @@ services:
       backend:
         condition: service_healthy
     volumes:
-      - ./dev/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     expose:
       - "9090"
     networks:
@@ -126,9 +126,9 @@ services:
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
     volumes:
-      - ./dev/observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
-      - ./dev/observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./dev/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./infra/observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./infra/observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks:
       - internal
 

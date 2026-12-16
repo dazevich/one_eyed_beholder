@@ -46,7 +46,7 @@
 
 **Independent Test** · Выполнить RUN-02 в новой сессии и после входа.
 
-- [x] T018 [US4] Добавить Authelia, прокси и демонстрационный вход в `dev/auth/`, `.env.example` и `compose.yaml`. Закрыть прямой доступ в обоих защищённых режимах (FR-014).
+- [x] T018 [US4] Добавить Authelia, прокси и демонстрационный вход в `infra/auth/`, `.env.example` и `compose.yaml`. Закрыть прямой доступ в обоих защищённых режимах (FR-014).
 - [x] T019 [US4] Проверить RUN-02 для страницы и четырёх операций. Описать вход и смену профиля в `README.md`.
 
 ## Phase 7 — User Story 5 · Мониторинг (P3)
@@ -54,7 +54,7 @@
 **Independent Test** · Выполнить RUN-03 и сверить три счётчика с тремя запросами.
 
 - [x] T020 [P] [US5] Добавить в `backend/internal/metrics/` раздельный учёт оплаты, отказа и повтора, подключить его к обработке результатов API (FR-015).
-- [x] T021 [US5] Настроить Prometheus, источник данных и дашборд Grafana в `dev/observability/` и `compose.yaml`. Проверить RUN-03 и указать адрес в `README.md` (FR-014, FR-015).
+- [x] T021 [US5] Настроить Prometheus, источник данных и дашборд Grafana в `infra/observability/` и `compose.yaml`. Проверить RUN-03 и указать адрес в `README.md` (FR-014, FR-015).
 
 ## Phase 8 — Polish & cross-cutting concerns
 
