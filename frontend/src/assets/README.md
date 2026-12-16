@@ -5,11 +5,10 @@
 | Каталог | Содержимое |
 | --- | --- |
 | backgrounds | Фон таверны 1672 × 941 без интерфейса |
-| items | Зелье лечения, свиток огня, факел, верёвка, зелье маны и фонарь |
 | icons | Эмблема, монеты, галочка, стрелка и знаки изменения количества |
 | ui | Меню, лист заказа, закладка, две карточки товара, шапка и три фона кнопок |
 
-Портреты загружаются по полю `portrait_url` из `GET /api/v1/adventurers`. Если изображение недоступно, показывается персонаж в капюшоне из `default-portrait.webp`.
+Портреты загружаются по полю `portrait_url` из `GET /api/v1/adventurers`. Если изображение недоступно, показывается персонаж в капюшоне из `default-portrait.webp`. Иллюстрации товаров загружаются по полю `image_url` из `GET /api/v1/menu`.
 
 Сохраните структуру каталогов при подключении [tavern.css](tavern.css). Рамки масштабируются через CSS border-image. Для иллюстраций разного размера используйте object-fit: contain. Закладку размещайте поверх листа заказа. Для вкладок подходят классы tavern-light и tavern-dark.
 
@@ -18,7 +17,7 @@
 ```html
 <link rel="stylesheet" href="./assets/tavern.css">
 <button type="button" class="tavern-card" aria-pressed="true">
-  <img src="./assets/items/healing-potion.webp" width="120" height="120"
+  <img src="/api/v1/items/healing-potion.webp" width="120" height="120"
        style="object-fit: contain" alt="">
   Зелье лечения
   <span class="tavern-coins" role="img" aria-label="7 золотых монет">7</span>

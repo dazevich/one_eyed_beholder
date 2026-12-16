@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Notice } from '../Notice'
 import { acquireBusyOverlay } from '../overlay'
-import { Catalog, Gold } from './Catalog'
+import { Catalog, Gold, ItemImage } from './Catalog'
 import { RestockToast } from './RestockToast'
-import { estimate, newOrder, picture, purchase, type Buyer, type Item, type Order, type Result } from './order'
+import { estimate, newOrder, purchase, type Buyer, type Item, type Order, type Result } from './order'
 import { useRestock } from './useRestock'
 import { Loot, credit, type Deposit } from '../loot/Loot'
 import './shop.css'
@@ -264,7 +264,7 @@ export function Shop({ hero, items, refresh, updateBalance }: Props) {
       aria-label="Покупка" aria-busy={busy} data-paid={paid}>
       <h2>{result?.kind === 'paid' ? 'Чек' : 'Покупка'}</h2>
       <div className="line">
-        {picture(item) && <img src={picture(item)} alt="" />}
+        <ItemImage src={item.image_url} />
         <div><b>{item.name}</b>
           {outcome ? <p>{outcome.order.hero.name} · {outcome.order.quantity} шт.</p> :
             <p><Gold amount={item.price_gp} /> за шт. · Осталось {item.stock}</p>}

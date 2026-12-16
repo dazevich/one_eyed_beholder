@@ -1,11 +1,17 @@
-import type { ReactNode } from 'react'
-import { picture, type Item } from './order'
+import { useState, type ReactNode } from 'react'
+import type { Item } from './order'
 import { formatCountdown, type RestockStatus } from './restock'
 
 const categories: Record<string, string> = { potion: 'Зелье', scroll: 'Свиток', gear: 'Снаряжение' }
 
 export function Gold({ amount }: { amount: number }) {
   return <strong className="tavern-coins" aria-label={amount + ' золотых'}>{amount}</strong>
+}
+
+export function ItemImage({ src }: { src?: string }) {
+  const [failedSrc, setFailedSrc] = useState<string>()
+  if (!src || failedSrc === src) return null
+  return <img src={src} alt="" onError={() => setFailedSrc(src)} />
 }
 
 type Props = {
@@ -33,7 +39,7 @@ export function Catalog({
         disabled={disabled}
         aria-pressed={product.id === selectedId}
         onClick={event => onSelect(product.id, event.currentTarget)}>
-        {picture(product) && <img src={picture(product)} alt="" />}
+        <ItemImage src={product.image_url} />
         <b>{product.name}</b>
         <i>{categories[product.category] ?? product.category}</i>
         <span className="details"><Gold amount={product.price_gp} />

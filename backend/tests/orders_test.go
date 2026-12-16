@@ -364,3 +364,22 @@ func TestAdventurerPortraits(t *testing.T) {
 		t.Fatalf("invalid portrait at %s", url)
 	}
 }
+
+func TestItemImages(t *testing.T) {
+	env := newTestEnv(t)
+	env.seedItem("potion-1", "Зелье лечения", "potion", 7, 5)
+	const url = "/api/v1/items/healing-potion.webp"
+	if _, err := env.pool.Exec(t.Context(), "UPDATE items SET image_url = $1 WHERE id = 'potion-1'", url); err != nil {
+		t.Fatal(err)
+	}
+	status, body := env.doRequest(http.MethodGet, "/api/v1/menu", nil)
+	var items []store.MenuItem
+	if status != 200 || json.Unmarshal(body, &items) != nil || len(items) != 1 ||
+		items[0].ImageURL == nil || *items[0].ImageURL != url {
+		t.Fatalf("unexpected menu: %s", body)
+	}
+	status, data := env.doRequest(http.MethodGet, *items[0].ImageURL, nil)
+	if status != 200 || len(data) < 12 || string(data[8:12]) != "WEBP" {
+		t.Fatalf("invalid item image at %s", url)
+	}
+}

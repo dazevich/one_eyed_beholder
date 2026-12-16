@@ -19,10 +19,10 @@ async function open(t, width = 1280, gold = 25) {
       { id: 'visitor', portrait_url: '/api/v1/portraits/elara.webp', name: 'Элара', character_class: 'wizard', gold_pieces: 30 }
     ],
     items: [
-      { id: 'potion-1', name: 'Зелье лечения', category: 'potion', price_gp: 7, stock: 5 },
-      { id: 'scroll-1', name: 'Свиток огненного шара', category: 'scroll', price_gp: 12, stock: 3 },
-      { id: 'gear-1', name: 'Факел', category: 'gear', price_gp: 7, stock: 2 },
-      { id: 'gear-2', name: 'Верёвка (50 футов)', category: 'gear', price_gp: 4, stock: 6 }
+      { id: 'potion-1', name: 'Зелье лечения', category: 'potion', price_gp: 7, stock: 5, image_url: '/api/v1/items/healing-potion.webp' },
+      { id: 'scroll-1', name: 'Свиток огненного шара', category: 'scroll', price_gp: 12, stock: 3, image_url: '/api/v1/items/fire-scroll.webp' },
+      { id: 'gear-1', name: 'Факел', category: 'gear', price_gp: 7, stock: 2, image_url: '/api/v1/items/torch.webp' },
+      { id: 'gear-2', name: 'Верёвка (50 футов)', category: 'gear', price_gp: 4, stock: 6, image_url: '/api/v1/items/rope.webp' }
     ],
     requests: []
   }
@@ -31,6 +31,9 @@ async function open(t, width = 1280, gold = 25) {
     if (path === '/api/v1/adventurers') return route.fulfill({ json: state.heroes })
     if (path === '/api/v1/portraits/elara.webp') {
       return route.fulfill({ path: '../backend/internal/httpapi/portraits/elara.webp' })
+    }
+    if (path.startsWith('/api/v1/items/')) {
+      return route.fulfill({ path: '../backend/internal/httpapi/items/' + path.slice('/api/v1/items/'.length) })
     }
     if (path === '/missing.webp') return route.fulfill({ status: 404 })
     if (path === '/api/v1/menu') return state.failMenu ?
@@ -224,6 +227,23 @@ test('Портрет из API и замена при отсутствии или
   await press(/Элара/)
   await page.locator('.identity img[src="' + fallback + '"]').waitFor()
   await portrait.evaluate(img => img.decode())
+})
+
+test('Картинка товара из API и скрытие при отсутствии или ошибке загрузки', async t => {
+  const { page, state, press, button } = await open(t)
+  const potionImg = button(/Зелье лечения/).locator('img')
+  assert.equal(await potionImg.getAttribute('src'), state.items[0].image_url)
+  await potionImg.evaluate(img => img.decode())
+  await press(/Зелье лечения/)
+  const checkoutImg = page.locator('.checkout .line img')
+  assert.equal(await checkoutImg.getAttribute('src'), state.items[0].image_url)
+  await checkoutImg.evaluate(img => img.decode())
+  delete state.items[0].image_url
+  state.items[1].image_url = '/missing.webp'
+  await page.reload()
+  await press(/Безымянный/)
+  assert.equal(await button(/Зелье лечения/).locator('img').count(), 0)
+  await button(/Свиток огненного/).locator('img').waitFor({ state: 'detached' })
 })
 
 for (const width of [1280, 320]) {

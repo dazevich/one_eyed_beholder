@@ -26,11 +26,12 @@ type Adventurer struct {
 }
 
 type MenuItem struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Category string `json:"category"`
-	PriceGP  int    `json:"price_gp"`
-	Stock    int    `json:"stock"`
+	ImageURL *string `json:"image_url,omitempty"`
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Category string  `json:"category"`
+	PriceGP  int     `json:"price_gp"`
+	Stock    int     `json:"stock"`
 }
 
 type OrderParams struct {

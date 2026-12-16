@@ -16,6 +16,9 @@ import (
 //go:embed portraits/*.webp
 var portraits embed.FS
 
+//go:embed items/*.webp
+var itemImages embed.FS
+
 // RestockStatusProvider supplies current warehouse restock schedule and last restock event.
 type RestockStatusProvider interface {
 	Status(context.Context) (restock.Status, error)
@@ -63,6 +66,10 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/portraits/{file}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/webp")
 		http.ServeFileFS(w, r, portraits, "portraits/"+r.PathValue("file"))
+	})
+	s.mux.HandleFunc("GET /api/v1/items/{file}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/webp")
+		http.ServeFileFS(w, r, itemImages, "items/"+r.PathValue("file"))
 	})
 	s.mux.HandleFunc("GET /api/v1/menu", s.handleGetMenu)
 	s.mux.HandleFunc("GET /api/v1/restock", s.handleGetRestock)

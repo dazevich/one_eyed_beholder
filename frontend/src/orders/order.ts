@@ -1,9 +1,4 @@
 import { MAX_INT32, newKey, post, type Failure } from '../api/operation'
-import healingPotion from '../assets/items/healing-potion.webp'
-import fireScroll from '../assets/items/fire-scroll.webp'
-import torch from '../assets/items/torch.webp'
-import rope from '../assets/items/rope.webp'
-import lantern from '../assets/items/lantern.webp'
 
 export type Item = {
   id: string
@@ -11,6 +6,7 @@ export type Item = {
   category: 'potion' | 'scroll' | 'gear'
   price_gp: number
   stock: number
+  image_url?: string
 }
 
 export type Buyer = { id: string, name: string, gold_pieces: number }
@@ -25,22 +21,6 @@ export type Order = {
 export function newOrder(hero: Buyer, item: Item, quantity: number): Order {
   const key = newKey()
   return { hero, item, quantity, key }
-}
-
-const icons: Record<string, string> = {
-  'potion-1': healingPotion,
-  'scroll-1': fireScroll,
-  'gear-1': torch,
-  'gear-2': rope,
-  'gear-3': lantern
-}
-const categoryIcons: Record<Item['category'], string> = {
-  potion: healingPotion,
-  scroll: fireScroll,
-  gear: torch
-}
-export function picture(item: Item): string | undefined {
-  return icons[item.id] ?? categoryIcons[item.category]
 }
 
 export function estimate(price: number, input: string) {

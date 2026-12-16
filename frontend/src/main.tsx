@@ -17,7 +17,7 @@ import primary from './assets/ui/primary.webp'
 import { Menu, type Data, type Hero } from './App'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Notice } from './Notice'
-import { picture, type Item } from './orders/order'
+import type { Item } from './orders/order'
 import { beginAppLoad, endAppLoad, getRootContainer } from './overlay'
 
 class UnauthorizedError extends Error {}
@@ -64,7 +64,7 @@ async function load(initial = false) {
   await bg
   if (outcome.ok && initial) {
     await Promise.allSettled([header, paper, card, coins, orderPaper, primary, light, dark, bookmark,
-      ...outcome.data.items.map(picture).filter((src): src is string => Boolean(src))
+      ...outcome.data.items.map(item => item.image_url).filter((src): src is string => Boolean(src))
     ].map(decode))
   }
   await minimum

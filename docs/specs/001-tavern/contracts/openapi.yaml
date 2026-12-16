@@ -43,6 +43,21 @@ paths:
             image/webp: {}
         '404':
           description: Портрет не найден
+  /api/v1/items/{file}:
+    get:
+      operationId: getItemImage
+      summary: Получить изображение товара
+      parameters:
+        - {name: file, in: path, required: true, schema: {type: string}}
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Изображение товара
+          content:
+            image/webp: {}
+        '404':
+          description: Изображение не найдено
   /api/v1/restock:
     get:
       operationId: getRestock
@@ -102,6 +117,7 @@ paths:
                   category: potion
                   price_gp: 7
                   stock: 5
+                  image_url: /api/v1/items/healing-potion.webp
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/orders:
@@ -267,6 +283,7 @@ components:
         id:
           $ref: '#/components/schemas/Id'
         name: {type: string}
+        image_url: {type: string, format: uri-reference}
         category: {type: string, enum: [potion, scroll, gear]}
         price_gp: {type: integer, minimum: 0}
         stock: {type: integer, minimum: 1}
