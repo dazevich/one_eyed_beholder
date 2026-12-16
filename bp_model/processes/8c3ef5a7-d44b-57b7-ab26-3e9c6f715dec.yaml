@@ -17,6 +17,9 @@ rule_bindings:
   loot:
     kind: rule
     id: 5e297d36-a21e-5938-9957-871cc4fdabd6
+  order-loot:
+    kind: rule
+    id: 8dab4ddd-04d2-5c15-a089-2f454ac8fb6c
   pending:
     kind: rule
     id: b93b5e6d-eed5-5c37-b244-9952e187e928
@@ -33,6 +36,7 @@ goal: Зачислить сданный лут и показать актуал�
 scope: Рабочее место и API таверны «У Одноглазого Бехолдера»
 inputs:
   - Выбранный герой
+  - Необязательный черновик покупки из окна отказа
   - Положительное целое число gp
   - Ключ подтверждённой операции
 outputs:
@@ -126,11 +130,11 @@ nodes:
     kind: end
     name: Ошибка показана
   - id: balance
-    kind: subprocess
-    name: Загрузить героев и показать баланс
+    kind: action
+    name: Обновить кошелёк героя
     ref:
-      kind: process
-      id: eadaf320-75dd-5d6f-8eb9-e40c667bc4a9
+      kind: action
+      id: 64f5f07b-622b-5d2e-aeec-00ee7c309886
   - id: end-success
     kind: end
     name: Пополнение отображено

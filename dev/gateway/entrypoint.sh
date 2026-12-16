@@ -1,22 +1,15 @@
 #!/bin/sh
 set -eu
 
-# Detect whether the auth profile (Authelia) is active on the Docker network.
-AUTH_ACTIVE=0
-for _ in 1 2 3 4 5 6; do
-    if getent hosts authelia >/dev/null 2>&1; then
-        AUTH_ACTIVE=1
-        break
-    fi
-    sleep 0.5
-done
-
-if [ "$AUTH_ACTIVE" -eq 1 ]; then
-    echo "gateway: Authelia detected -> enabling protected mode (auth.conf)"
-    cp /etc/nginx/templates-custom/auth.conf /etc/nginx/conf.d/default.conf
-else
-    echo "gateway: Authelia not detected -> enabling base mode (base.conf)"
-    cp /etc/nginx/templates-custom/base.conf /etc/nginx/conf.d/default.conf
+# The protected profiles create the marker before starting the gateway.
+# Never switch to public access when Authelia is unreachable.
+mode=base
+if [ -f /run/tavern/protected ] || [ -f /tmp/tavern.crt ]; then
+    mode=auth
+    openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
+        -subj '/CN=tavern.localhost' -addext 'subjectAltName=DNS:tavern.localhost' \
+        -keyout /tmp/tavern.key -out /tmp/tavern.crt 2>/dev/null
 fi
-
+echo "gateway: $mode"
+cp "/etc/nginx/templates-custom/$mode.conf" /etc/nginx/conf.d/default.conf
 exec nginx -g "daemon off;"

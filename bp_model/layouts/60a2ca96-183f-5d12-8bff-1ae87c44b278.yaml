@@ -144,12 +144,47 @@ nodes:
     width: 225
     height: 68
   - node_id: end-error
-    x: 290
-    "y": 2660
+    x: 0
+    "y": 2940
     width: 225
     height: 68
   - node_id: end-success
     x: 580
     "y": 2660
+    width: 225
+    height: 68
+  - node_id: offer-loot
+    x: 290
+    "y": 2520
+    width: 225
+    height: 68
+  - node_id: choice
+    x: 290
+    "y": 2660
+    width: 225
+    height: 68
+  - node_id: loot
+    x: 290
+    "y": 2800
+    width: 225
+    height: 68
+  - node_id: resume
+    x: 290
+    "y": 2940
+    width: 225
+    height: 68
+  - node_id: end-loot
+    x: 580
+    "y": 3080
+    width: 225
+    height: 68
+  - node_id: restore
+    x: 290
+    "y": 3080
+    width: 225
+    height: 68
+  - node_id: end-draft
+    x: 290
+    "y": 3220
     width: 225
     height: 68

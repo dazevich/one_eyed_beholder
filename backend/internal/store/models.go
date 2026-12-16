@@ -6,6 +6,7 @@ import (
 )
 
 var (
+	ErrBalanceOverflow     = errors.New("balance_overflow")
 	ErrAdventurerNotFound  = errors.New("adventurer_not_found")
 	ErrItemNotFound        = errors.New("item_not_found")
 	ErrIdempotencyConflict = errors.New("idempotency_conflict")

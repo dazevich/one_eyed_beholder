@@ -1,3 +1,5 @@
+import { newKey, post, type Failure } from '../api/operation'
+
 export type Item = {
   id: string
   name: string
@@ -16,9 +18,7 @@ export type Order = {
 }
 
 export function newOrder(hero: Buyer, item: Item, quantity: number): Order {
-  // getRandomValues is also available on local HTTP development hosts.
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  const key = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('')
+  const key = newKey()
   return { hero, item, quantity, key }
 }
 
@@ -42,45 +42,19 @@ export function estimate(price: number, input: string) {
   return { quantity, base, discount, total: discount ? base - Math.floor(base / 10) : base }
 }
 
-const errors = {
-  cannot_read_magic: 'Только волшебник может купить свиток.',
-  not_enough_gold: 'У героя недостаточно золота.',
-  out_of_stock: 'На складе не хватает товара.',
-  item_not_found: 'Такого товара больше нет в меню.',
-  adventurer_not_found: 'Герой больше недоступен.',
-  invalid_request: 'Проверьте данные заказа.',
-  idempotency_conflict: 'Этим ключом уже подтверждена другая операция.'
-}
-
 export type Result =
   | { kind: 'paid', total: number }
-  | { kind: 'rejected', message: string, refresh: boolean }
-  | { kind: 'unknown' }
+  | Failure
 
 export async function purchase(order: Order): Promise<Result> {
-  try {
-    const response = await fetch('/api/v1/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({
-        idempotency_key: order.key,
-        adventurer_id: order.hero.id,
-        item_id: order.item.id,
-        quantity: order.quantity
-      })
-    })
-    const body = await response.json()
-    if (response.ok && body.status === 'paid' && Number.isSafeInteger(body.total_gp) && body.total_gp >= 0) {
-      return { kind: 'paid', total: body.total_gp }
+  return post('/api/v1/orders', {
+    idempotency_key: order.key,
+    adventurer_id: order.hero.id,
+    item_id: order.item.id,
+    quantity: order.quantity
+  }, 'Проверьте данные заказа.', body => {
+    if (body.status === 'paid' && typeof body.total_gp === 'number' && Number.isSafeInteger(body.total_gp) && body.total_gp >= 0) {
+      return { kind: 'paid' as const, total: body.total_gp }
     }
-    const code = body.code as keyof typeof errors
-    if (response.status >= 400 && response.status < 500 && Object.hasOwn(errors, code)) {
-      return { kind: 'rejected', message: errors[code],
-        refresh: ['out_of_stock', 'item_not_found', 'adventurer_not_found', 'not_enough_gold'].includes(code) }
-    }
-  } catch {
-    // A timeout or unreadable response can follow a committed payment.
-  }
-  return { kind: 'unknown' }
+  })
 }

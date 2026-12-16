@@ -76,6 +76,20 @@ main > button { margin-top: 16px; }
 }
 button:active { filter: brightness(.92); }
 
+@media (min-width: 681px) {
+  header, .identity { flex-wrap: nowrap; }
+  header strong { flex: 1 0 9em; text-wrap: balance; }
+  .identity > span:first-of-type { min-width: 0; }
+  .identity :is(button, .tavern-coins) { flex: none; }
+}
+@media (min-width: 681px) and (max-width: 960px) {
+  header.tavern-header, .identity { gap: 8px; font-size: 16px; }
+  header > img, .identity img { width: 44px; height: auto; }
+  .identity button { padding-inline: 14px; }
+}
+@media (min-width: 681px) and (max-width: 740px) {
+  .identity button { max-width: 104px; padding-block: 8px; }
+}
 @media (max-width: 680px) {
   body { font-size: 16px; }
   .picker { width: min(460px, 100%); }

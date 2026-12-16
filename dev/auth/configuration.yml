@@ -13,7 +13,7 @@ authentication_backend:
 access_control:
   default_policy: deny
   rules:
-    - domain: 'localhost'
+    - domain: 'tavern.localhost'
       policy: one_factor
 
 session:
@@ -22,9 +22,9 @@ session:
   inactivity: 30m
   expiration: 1h
   cookies:
-    - domain: 'localhost'
-      authelia_url: 'http://localhost:8080/authelia'
-      default_redirection_url: 'http://localhost:8080/'
+    - domain: 'tavern.localhost'
+      authelia_url: 'https://tavern.localhost:{{ env "APP_PORT" }}/authelia'
+      default_redirection_url: 'https://tavern.localhost:{{ env "APP_PORT" }}/'
 
 storage:
   local:

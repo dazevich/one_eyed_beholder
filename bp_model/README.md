@@ -1,6 +1,6 @@
 # Бизнес-модель таверны «У Одноглазого Бехолдера»
 
-Откройте каталог `bp_model` как workspace в Business Process IDE. Точка входа модели — [model.yaml](model.yaml). Артефакты имеют статус черновика. Критерии приёмки для всех 20 сценариев собраны в [SDD-спецификации](../specs/001-tavern/spec.md).
+Откройте каталог `bp_model` как workspace в Business Process IDE. Точка входа модели — [model.yaml](model.yaml). Артефакты имеют статус черновика. Критерии приёмки для всех 22 сценариев собраны в [SDD-спецификации](../specs/001-tavern/spec.md).
 
 ## Процессы
 
@@ -19,6 +19,8 @@
 | --- | --- |
 | Покупка со скидкой, чек и обновление кассы | [SCN-ORDER-DISCOUNT](scenarios/94c4b166-47a8-5be9-aadd-bcccf37760f1.yaml) |
 | Ошибка при покупке свитка за воина | [SCN-ORDER-FIGHTER-SCROLL](scenarios/b811f9d3-94f5-54d4-91ea-18ebea30854b.yaml) |
+| Возврат к покупке после пополнения | [SCN-ORDER-LOOT-RETURN](scenarios/e03a8c6e-fda9-5e83-87d2-896220ebfb05.yaml) |
+| Приём лута через вкладку при открытой покупке | [SCN-LOOT-DIRECT](scenarios/01684dde-f7bd-5135-b48a-d22ded77fb59.yaml) |
 | Два заказа на последний товар | [SCN-ORDER-RACE-STOCK](scenarios/54624f90-2499-5673-92de-3d0050430708.yaml) |
 | Два заказа расходуют один кошелёк | [SCN-ORDER-RACE-WALLET](scenarios/6c5205fa-ea30-5f41-8ad4-dc8aa4c9b3a0.yaml) |
 | Повтор после потери ответа на покупку | [SCN-ORDER-REPLAY](scenarios/6301e26e-de01-5c8f-a16a-19fd45c30e5a.yaml) |

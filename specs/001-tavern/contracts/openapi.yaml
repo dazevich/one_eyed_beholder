@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Касса таверны «У Одноглазого Бехолдера»
   version: 1.0.0
-  description: Проект контракта. Порядок проверок и повтор запросов описаны в ../plan.md, критерии приёмки в ../spec.md.
+  description: Порядок проверок и повтор запросов описаны в ../plan.md, критерии приёмки в ../spec.md.
 paths:
   /api/v1/adventurers:
     get:
@@ -10,6 +10,8 @@ paths:
       summary: Получить героев с текущими балансами
       x-bpide-process: PRC-ADVENTURERS
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Все герои. Пустой список допустим.
           content:
@@ -33,18 +35,59 @@ paths:
       parameters:
         - {name: file, in: path, required: true, schema: {type: string}}
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Портрет героя
           content:
             image/webp: {}
         '404':
           description: Портрет не найден
+  /api/v1/restock:
+    get:
+      operationId: getRestock
+      summary: Получить состояние склада и последнее поступление
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Время следующей поставки и последнее событие могут отсутствовать.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, interval_sec, full]
+                properties:
+                  enabled: {type: boolean}
+                  interval_sec: {type: integer, minimum: 0}
+                  full: {type: boolean}
+                  next_restock_at: {type: string, format: date-time}
+                  last_restock:
+                    type: object
+                    required: [id, at, items]
+                    properties:
+                      id: {type: integer, format: int64}
+                      at: {type: string, format: date-time}
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          required: [item_id, name, added, stock]
+                          properties:
+                            item_id: {type: string}
+                            name: {type: string}
+                            added: {type: integer, minimum: 1}
+                            stock: {type: integer, minimum: 1}
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/menu:
     get:
       operationId: getMenu
       summary: Получить все товары с положительным остатком
       x-bpide-process: PRC-MENU
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Меню для всех классов героев. Пустой склад возвращает пустой массив.
           content:
@@ -79,6 +122,8 @@ paths:
               item_id: potion-1
               quantity: 3
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Чек после атомарной оплаты или его сохранённая копия.
           content:
@@ -151,6 +196,8 @@ paths:
               idempotency_key: loot-001
               gold_earned: 8
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Баланс сразу после начисления. Точный повтор возвращает исходный снимок.
           content:
@@ -257,6 +304,15 @@ components:
           $ref: '#/components/schemas/Id'
         gold_pieces: {type: integer, minimum: 0}
   responses:
+    Unauthorized:
+      description: В защищённом режиме требуется вход через Authelia.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code]
+            properties:
+              code: {type: string, const: unauthorized}
     InternalError:
       description: Внутренний сбой. Для повтора POST использовать исходный ключ и данные.
       content:

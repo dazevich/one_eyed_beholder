@@ -26,6 +26,9 @@ rule_bindings:
   key-policy:
     kind: rule
     id: ea0206cb-6a8d-5729-a239-43825ad1c24c
+  order-loot:
+    kind: rule
+    id: 8dab4ddd-04d2-5c15-a089-2f454ac8fb6c
   pending:
     kind: rule
     id: b93b5e6d-eed5-5c37-b244-9952e187e928
@@ -56,6 +59,7 @@ inputs:
   - Ключ подтверждённой операции
 outputs:
   - Чек paid либо ошибка
+  - При пополнении из окна отказа возможен возврат к черновику покупки
   - Обновлённое представление при полученном ответе
 nodes:
   - id: start
@@ -195,13 +199,43 @@ nodes:
       id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
   - id: error-type
     kind: decision
-    name: Ошибка наличия?
+    name: Какой код ошибки?
   - id: menu-error
     kind: subprocess
     name: Загрузить и показать меню
     ref:
       kind: process
       id: c07255a5-2ffb-5c57-a07a-f202ecc0bc6a
+  - id: offer-loot
+    kind: action
+    name: Предложить принять лут
+    ref:
+      kind: action
+      id: be473717-a17d-5af4-b358-ea2d14c3bafb
+  - id: choice
+    kind: decision
+    name: Принять лут?
+  - id: loot
+    kind: subprocess
+    name: Принять лут героя
+    ref:
+      kind: process
+      id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec
+  - id: resume
+    kind: decision
+    name: Вернуть к заказу?
+  - id: end-loot
+    kind: end
+    name: Без возврата к покупке
+  - id: restore
+    kind: action
+    name: Вернуться к покупке
+    ref:
+      kind: action
+      id: 5a360d2f-6dbb-5675-b74d-0a1280f98e20
+  - id: end-draft
+    kind: end
+    name: Заказ ждёт подтверждения
 edges:
   - id: e-start-prepare
     source: start
@@ -525,6 +559,23 @@ edges:
         type: literal
         value_type: string
         string_value: out_of_stock
+  - id: e-error-type-offer-loot
+    source: error-type
+    target: offer-loot
+    flow_type: conditional
+    label: not_enough_gold
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: error_code
+        check: value
+      right:
+        type: literal
+        value_type: string
+        string_value: not_enough_gold
   - id: e-error-type-end-error
     source: error-type
     target: end-error
@@ -534,6 +585,64 @@ edges:
   - id: e-menu-error-end-error
     source: menu-error
     target: end-error
+    flow_type: normal
+  - id: e-offer-loot-choice
+    source: offer-loot
+    target: choice
+    flow_type: normal
+  - id: e-choice-loot
+    source: choice
+    target: loot
+    flow_type: conditional
+    label: Принять лут
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: loot_requested
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-choice-end-error
+    source: choice
+    target: end-error
+    flow_type: conditional
+    default: true
+    label: Закрыть
+  - id: e-loot-resume
+    source: loot
+    target: resume
+    flow_type: normal
+  - id: e-resume-restore
+    source: resume
+    target: restore
+    flow_type: conditional
+    label: Да
+    condition:
+      type: comparison
+      comparison_op: eq
+      left:
+        type: attr_ref
+        entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+        path: resume_order
+        check: value
+      right:
+        type: literal
+        value_type: bool
+        bool_value: true
+  - id: e-resume-end-loot
+    source: resume
+    target: end-loot
+    flow_type: conditional
+    default: true
+    label: Нет
+  - id: e-restore-end-draft
+    source: restore
+    target: end-draft
     flow_type: normal
 constraints:
   - id: rul-quantity

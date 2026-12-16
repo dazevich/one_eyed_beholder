@@ -58,6 +58,13 @@ function HeroPicker({ heroes, current, onPick, onCancel }: {
 
 function Menu(initial: Data) {
   const [{ heroes, items }, setData] = useState(initial)
+  function updateBalance(id: string, balance: number) {
+    setData(data => ({
+      ...data,
+      heroes: data.heroes.map(hero => hero.id === id ? { ...hero, gold_pieces: balance } : hero)
+    }))
+  }
+
   async function refresh() {
     try {
       setData(await fetchData())
@@ -98,7 +105,7 @@ function Menu(initial: Data) {
           <button ref={changeButton} className="tavern-light" onClick={() => setChanging(true)}>Сменить героя</button>
         </div> : <span>Нет доступных героев</span>}
       </header>
-      <Shop hero={hero} items={items} refresh={refresh} />
+      <Shop hero={hero} items={items} refresh={refresh} updateBalance={updateBalance} />
     </div>
   </>
 }

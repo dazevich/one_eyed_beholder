@@ -1,0 +1,13 @@
+id: 64f5f07b-622b-5d2e-aeec-00ee7c309886
+kind: action
+code: ACN-LOOT-BALANCE
+name: Обновить кошелёк героя
+description: Обновить баланс по adventurer_id и gold_pieces из ответа без перезагрузки и изменения склада. При обычной сдаче показать результат начисления и кнопку «Сдать ещё».
+status: draft
+actor_refs:
+  - kind: actor
+    id: 2b8c5950-6837-531f-ab3a-e0abfe1f6094
+inputs:
+  - Подтверждённое начисление или его точный повтор
+outputs:
+  - Обновлённый баланс получателя лута

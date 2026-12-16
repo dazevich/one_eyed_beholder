@@ -7,16 +7,23 @@ import (
 	"net/http"
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/metrics"
+	"github.com/azevich/one_eyed_beholder/backend/internal/restock"
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
 )
 
 //go:embed portraits/*.webp
 var portraits embed.FS
 
+// RestockStatusProvider supplies current warehouse restock schedule and last restock event.
+type RestockStatusProvider interface {
+	Status() restock.Status
+}
+
 type Server struct {
 	store   *store.Store
 	metrics *metrics.Recorder
 	logger  *slog.Logger
+	restock RestockStatusProvider
 	mux     *http.ServeMux
 }
 
@@ -31,6 +38,11 @@ func NewServer(st *store.Store, rec *metrics.Recorder, logger *slog.Logger) *Ser
 		mux:     http.NewServeMux(),
 	}
 	s.registerRoutes()
+	return s
+}
+
+func (s *Server) WithRestockStatus(provider RestockStatusProvider) *Server {
+	s.restock = provider
 	return s
 }
 
@@ -49,6 +61,7 @@ func (s *Server) registerRoutes() {
 		http.ServeFileFS(w, r, portraits, "portraits/"+r.PathValue("file"))
 	})
 	s.mux.HandleFunc("GET /api/v1/menu", s.handleGetMenu)
+	s.mux.HandleFunc("GET /api/v1/restock", s.handleGetRestock)
 	s.mux.HandleFunc("POST /api/v1/orders", s.handlePurchaseItem)
 	s.mux.HandleFunc("POST /api/v1/adventurers/{id}/loot", s.handleCreditLoot)
 }
@@ -80,6 +93,24 @@ func (s *Server) handleGetMenu(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, items)
+}
+
+func (s *Server) handleGetRestock(w http.ResponseWriter, r *http.Request) {
+	if s.restock == nil {
+		writeJSON(w, http.StatusOK, restock.Status{Enabled: false})
+		return
+	}
+	status := s.restock.Status()
+	if status.Enabled {
+		full, err := s.store.WarehouseFull(r.Context(), status.MaxStock)
+		if err != nil {
+			s.logger.Error("check warehouse stock failed", "err", err)
+			writeError(w, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		status.Full = full
+	}
+	writeJSON(w, http.StatusOK, status)
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {

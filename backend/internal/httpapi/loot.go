@@ -38,6 +38,8 @@ func (s *Server) handleCreditLoot(w http.ResponseWriter, r *http.Request) {
 	outcome, err := s.store.ProcessLoot(r.Context(), req.IdempotencyKey.Value, params)
 	if err != nil {
 		switch {
+		case errors.Is(err, store.ErrBalanceOverflow):
+			writeError(w, http.StatusBadRequest, "invalid_request")
 		case errors.Is(err, store.ErrIdempotencyConflict):
 			s.metrics.IncConflict()
 			writeError(w, http.StatusConflict, "idempotency_conflict")

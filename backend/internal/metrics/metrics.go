@@ -15,8 +15,10 @@ type Recorder struct {
 	PaymentsTotal            prometheus.Counter
 	BusinessRejectionsTotal  *prometheus.CounterVec
 	IdempotencyReplaysTotal  *prometheus.CounterVec
-	LootCreditsTotal         prometheus.Counter
+	LootCreditsTotal          prometheus.Counter
 	IdempotencyConflictsTotal prometheus.Counter
+	RestocksTotal             prometheus.Counter
+	RestockedItemsTotal       prometheus.Counter
 }
 
 func NewRecorder() *Recorder {
@@ -44,6 +46,14 @@ func NewRecorder() *Recorder {
 			Name: "tavern_idempotency_conflicts_total",
 			Help: "Total number of idempotency key conflicts (409 idempotency_conflict).",
 		}),
+		RestocksTotal: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "tavern_restocks_total",
+			Help: "Total number of warehouse restock cycles that added at least one item.",
+		}),
+		RestockedItemsTotal: prometheus.NewCounter(prometheus.CounterOpts{
+			Name: "tavern_restocked_items_total",
+			Help: "Total number of item units added by warehouse restocks.",
+		}),
 	}
 
 	reg.MustRegister(
@@ -52,6 +62,8 @@ func NewRecorder() *Recorder {
 		r.IdempotencyReplaysTotal,
 		r.LootCreditsTotal,
 		r.IdempotencyConflictsTotal,
+		r.RestocksTotal,
+		r.RestockedItemsTotal,
 	)
 
 	// Pre-initialize known label sets to 0 so dashboards never show "No data".
@@ -101,4 +113,14 @@ func (r *Recorder) IncConflict() {
 		return
 	}
 	r.IdempotencyConflictsTotal.Inc()
+}
+
+func (r *Recorder) IncRestock(units int) {
+	if r == nil {
+		return
+	}
+	r.RestocksTotal.Inc()
+	if units > 0 {
+		r.RestockedItemsTotal.Add(float64(units))
+	}
 }

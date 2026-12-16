@@ -12,6 +12,7 @@ import (
 
 	"github.com/azevich/one_eyed_beholder/backend/internal/httpapi"
 	"github.com/azevich/one_eyed_beholder/backend/internal/metrics"
+	"github.com/azevich/one_eyed_beholder/backend/internal/restock"
 	"github.com/azevich/one_eyed_beholder/backend/internal/store"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -50,7 +51,9 @@ func main() {
 
 	st := store.New(pool)
 	rec := metrics.NewRecorder()
-	handler := httpapi.NewServer(st, rec, logger)
+	restockWorker := restock.NewWorker(st, rec, logger, restock.ConfigFromEnv(logger))
+	restockWorker.Start(ctx)
+	handler := httpapi.NewServer(st, rec, logger).WithRestockStatus(restockWorker)
 
 	srv := &http.Server{
 		Addr:              listenAddr,

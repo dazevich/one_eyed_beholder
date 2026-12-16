@@ -1,0 +1,25 @@
+id: 8dab4ddd-04d2-5c15-a089-2f454ac8fb6c
+kind: rule
+code: RUL-ORDER-LOOT
+name: Пополнение из окна отказа
+description: После not_enough_gold касса обновляет баланс и меню. Если выбран прежний герой, трактирщик может принять лут из окна отказа.
+status: draft
+rule_type: obligation
+condition:
+  type: comparison
+  comparison_op: eq
+  left:
+    type: attr_ref
+    entity_id: 4f71e0ac-6a22-52cd-ba14-8a7f9739a2fe
+    path: error_code
+    check: value
+  right:
+    type: literal
+    value_type: string
+    string_value: not_enough_gold
+outcome: Сохранить товар и количество. Подставить положительную разницу между округлённым итогом со скидкой и обновлённым балансом. Разрешить изменить сумму. После подтверждённого начисления вернуть к заказу, если герой тот же и товар доступен. Оплатить можно только по новому подтверждению с новым ключом.
+scope_refs:
+  - kind: process
+    id: 612ef773-5f9d-5ab5-9d94-af3d74c524a0
+  - kind: process
+    id: 8c3ef5a7-d44b-57b7-ab26-3e9c6f715dec

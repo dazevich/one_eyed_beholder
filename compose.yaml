@@ -22,6 +22,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-tavern}:${POSTGRES_PASSWORD:-tavern}@postgres:5432/${POSTGRES_DB:-tavern}?sslmode=disable
       LISTEN_ADDR: ":8080"
+      RESTOCK_INTERVAL: ${RESTOCK_INTERVAL:-30s}
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,6 +39,8 @@ services:
 
   frontend:
     build: ./frontend
+    volumes:
+      - mode:/run/tavern:ro
     depends_on:
       backend:
         condition: service_healthy
@@ -46,16 +49,31 @@ services:
     networks:
       - internal
 
-  gateway:
+  protected-mode:
     image: nginx:1.27-alpine
+    profiles: ["auth", "observability"]
+    depends_on:
+      frontend:
+        condition: service_started
+    entrypoint: ["touch", "/run/tavern/protected"]
+    volumes:
+      - mode:/run/tavern
+    network_mode: none
+
+  gateway:
+    build: ./dev/gateway
     depends_on:
       backend:
         condition: service_healthy
       frontend:
         condition: service_started
+      protected-mode:
+        condition: service_completed_successfully
+        required: false
     ports:
       - "${APP_PORT:-8080}:80"
     volumes:
+      - mode:/run/tavern:ro
       - ./dev/gateway/entrypoint.sh:/entrypoint.sh:ro
       - ./dev/gateway/base.conf:/etc/nginx/templates-custom/base.conf:ro
       - ./dev/gateway/auth.conf:/etc/nginx/templates-custom/auth.conf:ro
@@ -68,6 +86,8 @@ services:
     profiles: ["auth", "observability"]
     environment:
       TZ: UTC
+      X_AUTHELIA_CONFIG_FILTERS: template
+      APP_PORT: ${APP_PORT:-8080}
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${AUTHELIA_JWT_SECRET:-dev-tavern-jwt-secret-change-me-32chars}
       AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET:-dev-tavern-session-secret-change-me-32}
       AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY:-dev-tavern-storage-key-change-me-32chr}
@@ -114,6 +134,12 @@ services:
 
 volumes:
   pgdata:
+  # Kept mounted by frontend until the stack stops. No state survives down.
+  mode:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m
 
 networks:
   internal:

@@ -6,7 +6,7 @@ let browser
 before(async () => { browser = await chromium.launch({ channel: 'chrome' }) })
 after(async () => browser?.close())
 
-async function open(t, width = 1280) {
+async function open(t, width = 1280, gold = 25) {
   const mobile = width < 860
   const page = await browser.newPage({
     viewport: { width, height: mobile ? 812 : 900 }, isMobile: mobile, hasTouch: mobile
@@ -15,7 +15,7 @@ async function open(t, width = 1280) {
   page.setDefaultTimeout(4500)
   const state = {
     heroes: [
-      { id: 'hero-1', name: 'Безымянный', character_class: 'fighter', gold_pieces: 25 },
+      { id: 'hero-1', name: 'Безымянный', character_class: 'fighter', gold_pieces: gold },
       { id: 'visitor', portrait_url: '/api/v1/portraits/elara.webp', name: 'Элара', character_class: 'wizard', gold_pieces: 30 }
     ],
     items: [
@@ -35,6 +35,13 @@ async function open(t, width = 1280) {
     if (path === '/missing.webp') return route.fulfill({ status: 404 })
     if (path === '/api/v1/menu') return state.failMenu ?
       route.fulfill({ status: 500 }) : route.fulfill({ json: state.items })
+    if (path === '/api/v1/restock') return state.restock ?
+      route.fulfill({ json: state.restock() }) : route.fulfill({ json: { enabled: false, interval_sec: 0 } })
+    if (path.endsWith('/loot')) {
+      assert.equal(route.request().method(), 'POST')
+      state.requests.push({ path, ...route.request().postDataJSON() })
+      return state.loot(route)
+    }
     if (path === '/api/v1/orders') {
       state.requests.push(route.request().postDataJSON())
       return state.order(route)
@@ -62,6 +69,7 @@ for (const width of [1280, 390, 320]) {
     }
     await check('catalog')
     await press(/Зелье лечения/)
+    assert(await page.locator('.catalog').isHidden())
     await press('Увеличить количество')
     assert.match(await page.locator('.total').innerText(), /14/)
     await press('Увеличить количество')
@@ -216,4 +224,279 @@ test('Портрет из API и замена при отсутствии или
   await press(/Элара/)
   await page.locator('.identity img[src="' + fallback + '"]').waitFor()
   await portrait.evaluate(img => img.decode())
+})
+
+for (const width of [1280, 320]) {
+  test('SCN-LOOT-SUCCESS and SCN-INPUT-NON-INTEGER, ' + width, async t => {
+    const { page, state, button, press, check } = await open(t, width, 10)
+    if (width === 320) {
+      state.items = []
+      await page.reload()
+      await press(/Безымянный/)
+      await page.getByText('Склад пуст').waitFor()
+    }
+    const stock = await page.locator('.goods').innerText()
+    state.loot = route => route.fulfill({ json: { adventurer_id: 'hero-1', gold_pieces: 18 } })
+    await press('Приём лута')
+    assert(await page.locator('.catalog').isHidden())
+    const field = page.getByLabel('Сумма лута (gp)')
+    for (const bad of ['0', '', '-1', '1.5', '1,5', '2e3', '2147483647']) {
+      await field.fill(bad)
+      assert(await page.locator('form .tavern-primary').isDisabled())
+      assert(await page.getByRole('alert').isVisible())
+      await field.press('Enter')
+    }
+    assert.equal(state.requests.length, 0)
+    await field.fill('8')
+    await check('loot')
+    await press('Сдать лут')
+    await page.getByText('Лут принят').waitFor()
+    assert.equal(state.requests.length, 1)
+    assert(state.requests[0].idempotency_key)
+    assert.deepEqual(state.requests[0], {
+      path: '/api/v1/adventurers/hero-1/loot', gold_earned: 8,
+      idempotency_key: state.requests[0].idempotency_key
+    })
+    assert.equal(await page.locator('header .tavern-coins').innerText(), '18')
+    await check('credited')
+    await press('Сдать ещё')
+    assert.equal(await field.inputValue(), '')
+    await field.fill('8')
+    state.loot = route => route.fulfill({ status: 409, json: { code: 'idempotency_conflict' } })
+    await press('Сдать лут')
+    await page.getByRole('dialog', { name: 'Лут не принят' }).waitFor()
+    assert.notEqual(state.requests[0].idempotency_key, state.requests[1].idempotency_key)
+    await press('Понятно')
+    await press('К меню')
+    assert.equal(await page.locator('.goods').innerText(), stock)
+    assert.equal(await page.locator('header .tavern-coins').innerText(), '18')
+  })
+}
+
+test('SCN-LOOT-REPLAY keeps the original hero, amount and key', async t => {
+  const { page, state, button, press } = await open(t, 390, 10)
+  let release
+  state.loot = route => new Promise(resolve => { release = () => resolve(route.abort()) })
+  await press('Приём лута')
+  await page.getByLabel('Сумма лута (gp)').fill('8')
+  await press('Сдать лут')
+  await page.locator('#loading').waitFor()
+  assert(await page.locator('form .tavern-primary').isDisabled())
+  await release()
+  await press('Закрыть')
+  assert(await button('Покупка').isDisabled())
+  await press('Сменить героя')
+  await press(/Элара/)
+  state.loot = route => route.fulfill({ json: { adventurer_id: 'hero-1', gold_pieces: 18 } })
+  await press('Повторить запрос')
+  await page.getByText('Лут принят').waitFor()
+  assert.deepEqual(state.requests[1], state.requests[0])
+  assert.equal(await page.locator('header .tavern-coins').innerText(), '30')
+  await press('Сменить героя')
+  await press(/Безымянный/)
+  assert.equal(await page.locator('header .tavern-coins').innerText(), '18')
+})
+
+test('Недостаточно золота → приём лута → автоматический возврат к заказу', async t => {
+  const { page, state, press, check } = await open(t, 320, 15)
+  state.heroes[0].gold_pieces = 10
+  state.order = route => route.fulfill({ status: 400, json: { code: 'not_enough_gold' } })
+  await press(/Зелье лечения/)
+  await page.getByLabel('Количество', { exact: true }).fill('3')
+  await press('Подтвердить покупку')
+  await press('Принять лут')
+  assert.equal(state.requests.length, 1)
+  assert.equal(await page.getByLabel('Сумма лута (gp)').inputValue(), '9')
+  state.loot = route => {
+    state.heroes[0].gold_pieces = 19
+    return route.fulfill({ json: { adventurer_id: 'hero-1', gold_pieces: 19 } })
+  }
+  await press('Сдать лут')
+  await page.getByRole('button', { name: 'Подтвердить покупку' }).waitFor()
+  assert.equal(await page.locator('header .tavern-coins').innerText(), '19')
+  assert.equal(state.requests[1].gold_earned, 9)
+  await check('return-to-order')
+  assert.equal(state.requests.length, 2)
+  assert.equal(await page.locator('#quantity').inputValue(), '3')
+  assert.match(await page.locator('.checkout .line').innerText(), /Зелье лечения/)
+  assert.match(await page.locator('.checkout').innerText(), /Останется\s*0/)
+  state.order = route => {
+    state.heroes[0].gold_pieces = 0
+    state.items[0].stock = 2
+    return route.fulfill({ json: { status: 'paid', total_gp: 19 } })
+  }
+  await press('Подтвердить покупку')
+  await page.getByText('Чек').waitFor()
+  assert.notEqual(state.requests[0].idempotency_key, state.requests[2].idempotency_key)
+  assert.equal(await page.locator('header .tavern-coins').innerText(), '0')
+})
+
+test('Подстановка суммы доступна только герою из окна отказа', async t => {
+  const { page, state, press } = await open(t, 1280, 0)
+  state.order = route => route.fulfill({ status: 400, json: { code: 'not_enough_gold' } })
+  const field = page.getByLabel('Сумма лута (gp)')
+  await press(/Факел/)
+  await press('Приём лута')
+  assert.equal(await field.inputValue(), '')
+  await press('Вернуться к покупке')
+  await press('Подтвердить покупку')
+  await press('Принять лут')
+  assert.equal(await field.inputValue(), '7')
+  await field.fill('12')
+  assert.equal(await field.inputValue(), '12')
+  await press('Сменить героя')
+  await press(/Элара/)
+  assert.equal(await field.inputValue(), '')
+  assert.equal(state.requests.length, 1)
+})
+
+test('Обычный приём лута при открытом заказе сохраняет экран начисления', async t => {
+  const { page, state, press } = await open(t, 1280, 0)
+  await press(/Факел/)
+  await press('Приём лута')
+  await page.getByLabel('Сумма лута (gp)').fill('7')
+  state.loot = route => route.fulfill({ json: { adventurer_id: 'hero-1', gold_pieces: 7 } })
+  await press('Сдать лут')
+  await page.getByText('Лут принят').waitFor()
+  await press('Вернуться к покупке')
+  assert.match(await page.locator('.checkout .line').innerText(), /Факел/)
+  assert.equal(state.requests.length, 1)
+})
+
+test('Пополнение склада: таймер, автообновление каталога и уведомление', async t => {
+  const { page, state, check } = await open(t, 390)
+  let pollCount = 0
+  const firstNext = new Date(Date.now() + 300).toISOString()
+  const secondNext = new Date(Date.now() + 30000).toISOString()
+  state.items = []
+  state.restock = () => {
+    pollCount++
+    if (pollCount === 1) {
+      return { enabled: true, interval_sec: 30, next_restock_at: firstNext }
+    }
+    state.items = [
+      { id: 'gear-3', name: 'Старый фонарь', category: 'gear', price_gp: 5, stock: 3 }
+    ]
+    return {
+      enabled: true,
+      interval_sec: 30,
+      next_restock_at: secondNext,
+      last_restock: {
+        id: 1,
+        at: new Date().toISOString(),
+        items: [{ item_id: 'gear-3', name: 'Старый фонарь', added: 3, stock: 3 }]
+      }
+    }
+  }
+  await page.reload()
+  await page.getByRole('button', { name: /Безымянный/ }).tap()
+  const toast = page.getByRole('status', { name: 'Пополнение склада' })
+  await toast.waitFor()
+  assert.match(await toast.innerText(), /Прибыл обоз!/)
+  assert.match(await toast.innerText(), /Старый фонарь \+3/)
+  await page.getByRole('button', { name: /Старый фонарь/ }).waitFor()
+  await page.locator('.restock-timer').waitFor()
+  await check('restock-toast')
+  await page.getByRole('button', { name: 'Закрыть уведомление' }).tap()
+  await toast.waitFor({ state: 'hidden' })
+})
+
+test('Длинное меню прокручивается независимо от страницы', async t => {
+  const { page, state, press, check } = await open(t)
+  state.items = Array.from({ length: 16 }, (_, i) => ({
+    ...state.items[i % 4], id: 'item-' + i
+  }))
+  state.restock = () => ({
+    enabled: true, interval_sec: 300, next_restock_at: new Date(Date.now() + 300000).toISOString()
+  })
+  await page.reload()
+  await press(/Безымянный/)
+  const timer = page.getByRole('timer')
+  await timer.waitFor()
+  for (const [width, height] of [[1280, 800], [390, 812], [320, 568]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)))
+    assert(await page.locator('.product').evaluateAll(cards => cards.every(card => card.scrollHeight <= card.clientHeight)))
+    assert(await timer.locator('b').evaluate(el => el.offsetHeight < 2 * parseFloat(getComputedStyle(el).fontSize)))
+    const list = page.locator(height <= 600 ? '.catalog' : '.goods')
+    assert.equal(await list.evaluate(el => getComputedStyle(el).scrollbarWidth), 'none')
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+    assert(await list.evaluate(el => el.scrollTop > 0))
+    assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && scrollY === 0))
+    assert(await timer.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight))
+    await check('scrolled-' + height + '-')
+  }
+})
+
+test('Полный склад заменяет таймер без уведомлений до покупки', async t => {
+  const { page, state, press } = await open(t)
+  for (const item of state.items) item.stock = 10
+  let polls = 0
+  state.restock = () => ({
+    enabled: true, interval_sec: 30, full: true,
+    next_restock_at: new Date(Date.now() + (polls++ ? 30000 : 100)).toISOString()
+  })
+  state.order = route => {
+    state.items[0].stock--
+    return route.fulfill({ json: { status: 'paid', total_gp: 7 } })
+  }
+  const nextCycle = page.waitForResponse(response => response.url().endsWith('/restock') && polls >= 2)
+  await page.reload()
+  await press(/Безымянный/)
+  const full = page.getByText('Склад полон')
+  await full.waitFor()
+  assert.equal(await page.getByRole('timer').count(), 0)
+  await nextCycle
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert(await full.isVisible())
+  assert.equal(await page.locator('.restock-toast').count(), 0)
+  await press(/Зелье лечения/)
+  await press('Подтвердить покупку')
+  await page.getByText('Чек', { exact: true }).waitFor()
+  await press('К меню')
+  await page.getByRole('timer').waitFor()
+  assert(await full.isHidden())
+})
+
+test('Шапка сохраняет героя справа на промежуточных ширинах', async t => {
+  const { page } = await open(t, 847, 81)
+  for (const width of [847, 681, 768, 860, 861, 960, 961, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 })
+    const header = page.locator('header')
+    const columns = await page.locator('.goods').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+    assert.equal(columns, width > 860 ? 3 : 2)
+    if (width > 860) {
+      const menu = await page.locator('.catalog').boundingBox()
+      const bar = await header.boundingBox()
+      assert.equal(menu.width, bar.width)
+      assert.equal(menu.x, bar.x)
+      assert(Math.abs(bar.width - Math.min(1000, width * 0.94)) < 1)
+    }
+    if (process.env.SHOTS) await header.screenshot({ path: process.env.SHOTS + '/header-' + width + '.png', animations: 'disabled' })
+    assert(await header.evaluate(el => {
+      const title = el.querySelector('strong').getBoundingClientRect()
+      const hero = el.querySelector('.identity').getBoundingClientRect()
+      const name = el.querySelector('b').getBoundingClientRect()
+      return title.right <= hero.left && hero.right <= el.getBoundingClientRect().right &&
+        name.height < 30 && el.clientHeight <= 105
+    }), 'width ' + width)
+  }
+})
+
+test('Один экран при смене ширины и возврат к выбранному товару', async t => {
+  const { page, press, button } = await open(t)
+  await press(/Факел/)
+  await press('Увеличить количество')
+  for (const width of [1440, 861, 847, 390, 1280]) {
+    await page.setViewportSize({ width, height: 768 })
+    assert(await page.locator('.catalog').isHidden())
+    assert.equal(await page.locator('#quantity').inputValue(), '2')
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)))
+    const panel = await page.locator('.checkout').boundingBox()
+    assert(Math.abs(panel.x + panel.width / 2 - width / 2) < 1)
+  }
+  await press('К меню')
+  await page.waitForFunction(() => document.activeElement?.classList.contains('product'))
+  assert(await button(/Факел/).evaluate(el => el === document.activeElement))
+  assert(await page.locator('.checkout').isHidden())
 })

@@ -44,7 +44,7 @@
 
 [OpenAPI 3.1](contracts/openapi.yaml) задаёт схемы бизнес-операций. Поле `x-bpide-process` связывает каждую операцию с процессом. В защищённых режимах прокси проверяет доступ до передачи запроса в Go API.
 
-Все тела запросов и ответов передаются в `application/json`. В таблице приведены примеры для независимых операций. Списки возвращаются массивами, в том числе `[]`. Порядок элементов произвольный. Касса выбирает героя и товар по `id`.
+Бизнес-операции и `GET /api/v1/restock` используют `application/json`. Маршрут `GET /api/v1/portraits/{file}` возвращает `image/webp`. В таблице приведены примеры для независимых операций. Списки возвращаются массивами, в том числе `[]`. Порядок элементов произвольный. Касса выбирает героя и товар по `id`.
 
 | Метод и путь | Вход | Успех, HTTP 200 |
 | --- | --- | --- |
@@ -121,7 +121,7 @@
 | `auth` | `docker compose --profile auth up --build` | Базовый состав, обратный прокси с проверкой доступа и Authelia. |
 | `observability` | `docker compose --profile observability up --build` | Полный состав `auth`, Prometheus и Grafana с настроенным источником данных и дашбордом. |
 
-Базовые сервисы запускаются по умолчанию. Сервисы авторизации получают `profiles: [auth, observability]`, Prometheus и Grafana — `profiles: [observability]`. Так один флаг `--profile observability` включает и вход через Authelia, и мониторинг. В обоих защищённых режимах клиент обращается к кассе и API через прокси. Прямой доступ в обход проверки сессии должен быть закрыт. [Профили Docker Compose](https://docs.docker.com/compose/how-tos/profiles/) · [Интеграция Authelia с прокси](https://www.authelia.com/integration/proxies/introduction/)
+Базовые сервисы запускаются по умолчанию. Сервисы авторизации получают `profiles: [auth, observability]`, Prometheus и Grafana — `profiles: [observability]`. Так один флаг `--profile observability` включает и вход через Authelia, и мониторинг. В обоих защищённых режимах клиент обращается к кассе и API через прокси. Перед запуском шлюза сервис `protected-mode` создаёт файл в общем временном томе. Шлюз включает HTTPS и проверку сессии независимо от доступности Authelia. При смене режима `docker compose --profile "*" down` освобождает временный том. Порты API и фронтенда напрямую не публикуются. [Профили Docker Compose](https://docs.docker.com/compose/how-tos/profiles/) · [Интеграция Authelia с прокси](https://www.authelia.com/integration/proxies/introduction/)
 
 Для `observability` Go-сервис предоставляет метрики для Prometheus. Дашборд Grafana показывает за выбранный интервал число оплат, бизнес-отказов и точных повторов. Для ответа из сохранённой записи увеличивается только счётчик повторов.
 

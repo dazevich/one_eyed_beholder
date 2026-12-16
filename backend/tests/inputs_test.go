@@ -67,6 +67,7 @@ func TestSCN_INPUT_NON_INTEGER_OrdersAndLoot(t *testing.T) {
 		name string
 		body string
 	}{
+		{"balance overflow", `{"idempotency_key":"overflow","gold_earned":2147483647}`},
 		{"zero gold", `{"idempotency_key":"l1","gold_earned":0}`},
 		{"negative gold", `{"idempotency_key":"l2","gold_earned":-1}`},
 		{"float gold 1.5", `{"idempotency_key":"l3","gold_earned":1.5}`},

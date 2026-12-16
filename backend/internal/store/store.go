@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -240,6 +241,10 @@ func (s *Store) ProcessLoot(ctx context.Context, key string, params LootParams) 
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return OperationOutcome{}, ErrAdventurerNotFound
+		}
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "22003" { // numeric_value_out_of_range
+			return OperationOutcome{}, ErrBalanceOverflow
 		}
 		return OperationOutcome{}, fmt.Errorf("credit adventurer gold: %w", err)
 	}

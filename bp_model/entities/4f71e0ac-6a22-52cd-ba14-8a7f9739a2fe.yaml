@@ -46,3 +46,11 @@ attributes:
     type: boolean
     required: true
     description: В меню есть доступные товары.
+  - name: loot_requested
+    type: boolean
+    required: true
+    description: Трактирщик выбрал «Принять лут» в окне отказа из-за нехватки золота.
+  - name: resume_order
+    type: boolean
+    required: true
+    description: Лут принят из окна отказа, начисление подтверждено для героя заказа, выбран тот же герой и товар остаётся в меню.
